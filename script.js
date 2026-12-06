@@ -1,3 +1,23 @@
+const storeLink = document.querySelector('.menu-tabs a[href="https://islandsmpmc.craftingstore.net"]');
+const content = document.querySelector('main.content');
+
+if (storeLink && content) {
+  const storeTab = document.createElement('button');
+  storeTab.type = 'button';
+  storeTab.className = 'menu-badge menu-tab';
+  storeTab.dataset.tabTarget = 'store-menu';
+  storeTab.setAttribute('aria-selected', 'false');
+  storeTab.setAttribute('aria-controls', 'store-menu');
+  storeTab.textContent = 'Store';
+  storeLink.replaceWith(storeTab);
+
+  const storePanel = document.createElement('section');
+  storePanel.id = 'store-menu';
+  storePanel.className = 'tab-panel info-card reveal';
+  storePanel.innerHTML = '<h2>Store</h2><p>Visit the IslandSMP store to browse available items.</p><div class="appeal-actions"><a class="appeal-action" href="https://islandsmpmc.craftingstore.net" target="_blank" rel="noopener noreferrer">Visit Store ↗</a></div>';
+  content.append(storePanel);
+}
+
 const tabs = document.querySelectorAll('.menu-tab');
 const panels = document.querySelectorAll('.tab-panel');
 
