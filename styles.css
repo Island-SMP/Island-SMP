@@ -88,6 +88,22 @@ body {
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, filter 0.25s ease;
+  animation: badgeEnter 0.55s ease both;
+}
+
+.menu-badge:nth-child(2) { animation-delay: 0.06s; }
+.menu-badge:nth-child(3) { animation-delay: 0.12s; }
+.menu-badge:nth-child(4) { animation-delay: 0.18s; }
+.menu-badge:nth-child(5) { animation-delay: 0.24s; }
+.menu-badge:nth-child(6) { animation-delay: 0.3s; }
+
+.appeal-action {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.appeal-action:hover,
+.appeal-action:focus-visible {
+  transform: translateY(-3px);
 }
 
 .menu-tab.is-active {
@@ -151,6 +167,18 @@ body {
   color: var(--lime-soft);
   font-weight: 800;
   text-shadow: 0 0 10px rgba(140, 255, 126, 0.6), 0 0 22px rgba(140, 255, 126, 0.35);
+}
+
+.server-status-indicator {
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 12px rgba(140, 255, 126, 0.8);
+  vertical-align: 0.02em;
+  animation: statusPulse 1.8s ease-in-out infinite;
 }
 
 .content {
@@ -607,6 +635,16 @@ strong {
   100% { transform: translateY(-4px); }
 }
 
+@keyframes badgeEnter {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.78); }
+}
+
 @keyframes textGlow {
   0% { text-shadow: 0 0 8px rgba(140, 255, 126, 0.8), 0 0 18px rgba(140, 255, 126, 0.55); }
   100% { text-shadow: 0 0 16px rgba(140, 255, 126, 0.95), 0 0 32px rgba(140, 255, 126, 0.75), 0 0 54px rgba(124, 201, 255, 0.38); }
@@ -630,6 +668,17 @@ strong {
 @keyframes crateFloat {
   0% { transform: translateY(0) rotate(-1deg); }
   100% { transform: translateY(-8px) rotate(1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 640px) {
