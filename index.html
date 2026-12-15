@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Relative URLs resolve correctly beneath the GitHub Pages /Island-SMP/ project path. -->
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3" />
     <style>
       .news-update { margin-top: 18px; padding: 18px; border: 1px solid rgba(140,255,126,.24); border-radius: 16px; background: rgba(7,18,20,.55); }
       .news-update-latest { border-color: rgba(140,255,126,.52); box-shadow: 0 0 22px rgba(140,255,126,.1); }
@@ -126,7 +126,7 @@
             <p><strong>NetherCrate Release:</strong> The NetherCrate has arrived.</p><p><strong>Piglin Spawner Release:</strong> A brand new Piglin Spawner is now live.</p>
             <div class="crate-visual reveal"><img src="NetherCrate.jpeg" alt="Nether Crate news image" /><span class="crate-visual-caption">NetherCrate Release</span></div>
           </article>
-          <div class="server-switch-action"><button type="button" class="appeal-action" id="open-server-switcher">Switch Servers</button></div>
+          <div class="server-switch-action"><button type="button" class="appeal-action" id="open-server-switcher" aria-haspopup="dialog" aria-controls="server-switcher">Switch Servers</button></div>
         </section>
 
         <section id="appeal-menu" class="tab-panel info-card appeal-menu reveal">
@@ -145,7 +145,7 @@
             <button type="button" class="server-page-tab is-active" data-server-tab="pvp-main" aria-selected="true">Main Menu</button>
             <button type="button" class="server-page-tab" data-server-tab="pvp-join" aria-selected="false">How to Join</button>
           </nav>
-          <div class="server-switch-action"><button type="button" class="appeal-action" id="pvp-open-server-switcher">Switch Servers</button></div>
+          <div class="server-switch-action"><button type="button" class="appeal-action" id="pvp-open-server-switcher" aria-haspopup="dialog" aria-controls="server-switcher">Switch Servers</button></div>
           <section id="pvp-main" class="server-page-panel is-active info-card">
             <h2>PvPIsland</h2>
             <p>A PvP server from IslandSMP. Join in and battle other players.</p>
@@ -163,7 +163,7 @@
         </section>
       </main>
     </div>
-    <dialog id="server-switcher" class="site-dialog" aria-labelledby="server-switcher-title">
+    <dialog id="server-switcher" class="site-dialog" aria-labelledby="server-switcher-title" aria-modal="true">
       <div class="dialog-card">
         <button type="button" class="dialog-close" data-close-dialog aria-label="Close server switcher">×</button>
         <h2 id="server-switcher-title">Switch Servers</h2>
@@ -186,7 +186,7 @@
         </div>
       </div>
     </dialog>
-    <dialog id="player-profile-dialog" class="site-dialog" aria-labelledby="player-profile-title">
+    <dialog id="player-profile-dialog" class="site-dialog" aria-labelledby="player-profile-title" aria-modal="true">
       <div class="dialog-card profile-card">
         <button type="button" class="dialog-close" data-close-dialog aria-label="Close player profile">×</button>
         <h2 id="player-profile-title">Player Profile</h2>
@@ -198,6 +198,6 @@
       </div>
     </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
-    <script src="script.js"></script>
+    <script src="script.js?v=3"></script>
   </body>
 </html>

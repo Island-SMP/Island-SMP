@@ -61,19 +61,24 @@ serverPageTabs.forEach((tab) => {
 const serverSwitcher = document.getElementById('server-switcher');
 const profileDialog = document.getElementById('player-profile-dialog');
 function openDialog(dialog) {
-  if (dialog && !dialog.open) dialog.showModal();
+  if (!dialog) return;
+  if (typeof dialog.showModal === 'function') {
+    if (!dialog.open) dialog.showModal();
+    return;
+  }
+  dialog.setAttribute('open', '');
+  dialog.classList.add('dialog-fallback-open');
 }
 
-document.getElementById('open-server-switcher')?.addEventListener('click', () => openDialog(serverSwitcher));
-document.getElementById('pvp-open-server-switcher')?.addEventListener('click', () => openDialog(serverSwitcher));
-document.querySelectorAll('[data-close-dialog]').forEach((button) => {
-  button.addEventListener('click', () => button.closest('dialog')?.close());
-});
-document.querySelectorAll('dialog.site-dialog').forEach((dialog) => {
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-});
+function closeDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === 'function' && dialog.open) {
+    dialog.close();
+    return;
+  }
+  dialog.removeAttribute('open');
+  dialog.classList.remove('dialog-fallback-open');
+}
 
 function selectServer(server) {
   const isPvpIsland = server === 'pvpisland';
@@ -85,10 +90,27 @@ function selectServer(server) {
   if (siteIp) siteIp.textContent = isPvpIsland ? 'pvpisland.apexm.co' : 'playislandsmp.net';
   if (sitePort) sitePort.hidden = isPvpIsland;
   if (!isPvpIsland) activateTab('main-menu');
-  serverSwitcher?.close();
+  closeDialog(serverSwitcher);
 }
-document.querySelectorAll('[data-select-server]').forEach((button) => {
-  button.addEventListener('click', () => selectServer(button.dataset.selectServer));
+
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) return;
+  const openButton = event.target.closest('#open-server-switcher, #pvp-open-server-switcher');
+  if (openButton) {
+    openDialog(serverSwitcher);
+    return;
+  }
+  const closeButton = event.target.closest('[data-close-dialog]');
+  if (closeButton) {
+    closeDialog(closeButton.closest('.site-dialog'));
+    return;
+  }
+  const serverChoice = event.target.closest('[data-select-server]');
+  if (serverChoice) {
+    selectServer(serverChoice.dataset.selectServer);
+    return;
+  }
+  if (event.target === serverSwitcher || event.target === profileDialog) closeDialog(event.target);
 });
 
 const revealItems = document.querySelectorAll('.reveal');
