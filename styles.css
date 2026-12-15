@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -138,6 +142,16 @@ body {
     0 0 16px rgba(140, 255, 126, 0.8),
     0 0 30px rgba(140, 255, 126, 0.6);
   animation: textGlow 2.8s ease-in-out infinite alternate;
+}
+
+body.pvp-mode .hero h1 {
+  color: #ff445e;
+  text-shadow: 0 0 6px rgba(255, 68, 94, 0.9), 0 0 16px rgba(255, 68, 94, 0.8), 0 0 30px rgba(255, 68, 94, 0.6);
+  animation-name: pvpTextGlow;
+}
+
+body.pvp-mode .server-ip span {
+  color: #ffc0c9;
 }
 
 .server-ip,
@@ -549,6 +563,26 @@ strong {
   min-height: 72px;
 }
 
+.online-player-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.online-player-profile:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 .online-player-avatar {
   width: 32px;
   height: 32px;
@@ -630,6 +664,229 @@ strong {
   letter-spacing: 0.04em;
 }
 
+.server-switch-action {
+  display: flex;
+  justify-content: center;
+  margin: 24px auto 0;
+}
+
+.server-switch-action .appeal-action {
+  cursor: pointer;
+  font: inherit;
+}
+
+.site-dialog {
+  width: min(560px, calc(100% - 28px));
+  max-width: none;
+  max-height: min(88vh, 760px);
+  padding: 0;
+  overflow: visible;
+  border: 1px solid rgba(140, 255, 126, 0.52);
+  border-radius: 24px;
+  color: var(--text);
+  background: rgba(5, 15, 22, 0.97);
+  box-shadow: 0 0 48px rgba(140, 255, 126, 0.2);
+}
+
+.site-dialog::backdrop {
+  background: rgba(1, 5, 10, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+.dialog-card {
+  position: relative;
+  padding: 30px;
+}
+
+.dialog-card h2 {
+  margin: 0 38px 22px 0;
+  color: var(--lime-soft);
+  font-family: 'Orbitron', sans-serif;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-close:hover,
+.dialog-close:focus-visible {
+  border-color: var(--lime);
+  outline: none;
+}
+
+.server-choice-list {
+  display: grid;
+  gap: 12px;
+}
+
+.server-choice {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  width: 100%;
+  min-height: 82px;
+  padding: 12px 16px;
+  border: 1px solid rgba(140, 255, 126, 0.34);
+  border-radius: 16px;
+  color: var(--text);
+  text-align: left;
+  background: rgba(11, 30, 18, 0.56);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.server-choice:hover,
+.server-choice:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--lime);
+  box-shadow: 0 0 22px rgba(140, 255, 126, 0.18);
+  outline: none;
+}
+
+.server-choice img,
+.server-choice-art {
+  grid-row: 1 / 3;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.server-choice-art {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 107, 125, 0.42);
+  color: #ff6b7d;
+  background: rgba(90, 14, 28, 0.42);
+  font-size: 1.7rem;
+}
+
+.server-choice-name {
+  align-self: end;
+  font-weight: 800;
+}
+
+.server-choice-count {
+  align-self: start;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pvp-choice {
+  border-color: rgba(255, 107, 125, 0.4);
+  background: rgba(45, 12, 21, 0.62);
+}
+
+.pvp-choice:hover,
+.pvp-choice:focus-visible {
+  border-color: #ff6b7d;
+  box-shadow: 0 0 24px rgba(255, 51, 82, 0.22);
+}
+
+.server-choice-disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.server-page[hidden],
+.server-page-panel[hidden] {
+  display: none !important;
+}
+
+.server-page-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.server-page-tab {
+  min-width: 150px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 107, 125, 0.45);
+  border-radius: 999px;
+  color: #ffc0c9;
+  background: rgba(48, 10, 21, 0.55);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.server-page-tab.is-active,
+.server-page-tab:hover,
+.server-page-tab:focus-visible {
+  border-color: #ff6b7d;
+  box-shadow: 0 0 20px rgba(255, 51, 82, 0.25);
+  outline: none;
+}
+
+.server-page-panel {
+  display: none;
+}
+
+.server-page-panel.is-active {
+  display: block;
+}
+
+.server-page-panel > h2 {
+  color: #ffc0c9;
+  text-shadow: 0 0 18px rgba(255, 51, 82, 0.38);
+}
+
+.server-page-panel .online-players-menu {
+  margin-top: 20px;
+}
+
+.pvp-status .server-status-title {
+  color: #ffc0c9;
+  text-shadow: 0 0 10px rgba(255, 51, 82, 0.6), 0 0 22px rgba(255, 51, 82, 0.35);
+}
+
+.pvp-status .server-status-indicator {
+  background: #ff445e;
+  box-shadow: 0 0 12px rgba(255, 51, 82, 0.9);
+}
+
+.profile-player-name {
+  margin: 0 0 20px;
+  color: var(--lime-soft);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.profile-last-seen {
+  display: grid;
+  gap: 12px;
+}
+
+.profile-last-seen p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.profile-last-seen strong {
+  color: var(--text);
+}
+
 @keyframes heroFloat {
   0% { transform: translateY(0); }
   100% { transform: translateY(-4px); }
@@ -648,6 +905,11 @@ strong {
 @keyframes textGlow {
   0% { text-shadow: 0 0 8px rgba(140, 255, 126, 0.8), 0 0 18px rgba(140, 255, 126, 0.55); }
   100% { text-shadow: 0 0 16px rgba(140, 255, 126, 0.95), 0 0 32px rgba(140, 255, 126, 0.75), 0 0 54px rgba(124, 201, 255, 0.38); }
+}
+
+@keyframes pvpTextGlow {
+  0% { text-shadow: 0 0 8px rgba(255, 68, 94, 0.8), 0 0 18px rgba(255, 68, 94, 0.55); }
+  100% { text-shadow: 0 0 16px rgba(255, 68, 94, 0.95), 0 0 32px rgba(255, 68, 94, 0.75), 0 0 54px rgba(255, 68, 94, 0.38); }
 }
 
 @keyframes photoPulse {
@@ -707,5 +969,17 @@ strong {
 
   .tutorial-card {
     padding: 18px 16px 14px;
+  }
+
+  .dialog-card {
+    padding: 26px 18px 20px;
+  }
+
+  .server-page-tabs {
+    flex-direction: column;
+  }
+
+  .server-page-tab {
+    width: 100%;
   }
 }

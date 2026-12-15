@@ -20,6 +20,11 @@ if (storeLink && content) {
 
 const tabs = document.querySelectorAll('.menu-tab');
 const panels = document.querySelectorAll('.tab-panel');
+const mainNavigation = document.querySelector('.menu-tabs');
+const serverPage = document.getElementById('pvpisland-menu');
+const siteTitle = document.getElementById('site-title');
+const siteIp = document.querySelector('#site-ip span');
+const sitePort = document.getElementById('site-port');
 
 function activateTab(targetId) {
   tabs.forEach((tab) => {
@@ -35,6 +40,56 @@ function activateTab(targetId) {
 }
 
 tabs.forEach((tab) => tab.addEventListener('click', () => activateTab(tab.dataset.tabTarget)));
+
+const serverPageTabs = document.querySelectorAll('.server-page-tab');
+const serverPagePanels = document.querySelectorAll('.server-page-panel');
+serverPageTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    serverPageTabs.forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+    serverPagePanels.forEach((panel) => {
+      const active = panel.id === tab.dataset.serverTab;
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+  });
+});
+
+const serverSwitcher = document.getElementById('server-switcher');
+const profileDialog = document.getElementById('player-profile-dialog');
+function openDialog(dialog) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+document.getElementById('open-server-switcher')?.addEventListener('click', () => openDialog(serverSwitcher));
+document.getElementById('pvp-open-server-switcher')?.addEventListener('click', () => openDialog(serverSwitcher));
+document.querySelectorAll('[data-close-dialog]').forEach((button) => {
+  button.addEventListener('click', () => button.closest('dialog')?.close());
+});
+document.querySelectorAll('dialog.site-dialog').forEach((dialog) => {
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+});
+
+function selectServer(server) {
+  const isPvpIsland = server === 'pvpisland';
+  document.body.classList.toggle('pvp-mode', isPvpIsland);
+  if (mainNavigation) mainNavigation.hidden = isPvpIsland;
+  if (serverPage) serverPage.hidden = !isPvpIsland;
+  if (isPvpIsland) panels.forEach((panel) => { panel.hidden = true; });
+  if (siteTitle) siteTitle.textContent = isPvpIsland ? 'PvPIsland' : 'IslandSMP';
+  if (siteIp) siteIp.textContent = isPvpIsland ? 'pvpisland.apexm.co' : 'playislandsmp.net';
+  if (sitePort) sitePort.hidden = isPvpIsland;
+  if (!isPvpIsland) activateTab('main-menu');
+  serverSwitcher?.close();
+}
+document.querySelectorAll('[data-select-server]').forEach((button) => {
+  button.addEventListener('click', () => selectServer(button.dataset.selectServer));
+});
 
 const revealItems = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
@@ -55,6 +110,20 @@ const onlineEl = document.getElementById('server-online');
 const maxEl = document.getElementById('server-max');
 const playerListEl = document.getElementById('online-player-list');
 const playerCountEl = document.getElementById('online-player-count');
+const pvpOnlineEl = document.getElementById('pvp-server-online');
+const pvpMaxEl = document.getElementById('pvp-server-max');
+const pvpPlayerListEl = document.getElementById('pvp-online-player-list');
+const pvpPlayerCountEl = document.getElementById('pvp-online-player-count');
+const playerNamesOnline = { islandsmp: new Set(), pvpisland: new Set() };
+const playerHistoryStorageKey = 'islandsmp-player-last-seen-v1';
+let playerHistory = {};
+try {
+  const savedHistory = window.localStorage.getItem(playerHistoryStorageKey);
+  playerHistory = savedHistory ? JSON.parse(savedHistory) : {};
+  if (!playerHistory || typeof playerHistory !== 'object' || Array.isArray(playerHistory)) playerHistory = {};
+} catch {
+  playerHistory = {};
+}
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -62,33 +131,122 @@ function escapeHTML(value) {
   })[character]);
 }
 
-async function fetchServerStatus() {
+function savePlayerHistory() {
   try {
-    const response = await fetch('https://api.mcstatus.io/v2/status/java/islandsmp.apexmc.co', { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('Status API unavailable');
-    const data = await response.json();
-    if (onlineEl) onlineEl.textContent = String(data?.players?.online ?? 0);
-    if (maxEl) maxEl.textContent = String(data?.players?.max ?? 100);
-    const players = Array.isArray(data?.players?.list) ? data.players.list : [];
-    if (playerListEl) {
-      playerListEl.innerHTML = players.length
-        ? players.map((player) => {
-            const name = player?.name_clean ?? player?.name_raw ?? player?.name ?? player?.username ?? player;
-            const safeName = escapeHTML(name);
-            return `<li><img class="online-player-avatar" src="SteveBedrock.jpeg" alt="" /><span class="online-player-name">${safeName}</span></li>`;
-          }).join('')
-        : '<li class="empty-state">No players online</li>';
-    }
-    if (playerCountEl) playerCountEl.textContent = String(players.length);
+    window.localStorage.setItem(playerHistoryStorageKey, JSON.stringify(playerHistory));
   } catch {
-    if (onlineEl) onlineEl.textContent = '?';
-    if (maxEl) maxEl.textContent = '100';
-    if (playerListEl) playerListEl.innerHTML = '<li class="empty-state">Server status unavailable</li>';
-    if (playerCountEl) playerCountEl.textContent = '0';
+    // Keep in-memory profiles available if browser storage is disabled.
   }
 }
-fetchServerStatus();
-window.setInterval(fetchServerStatus, 30000);
+
+function getPlayerName(player) {
+  const value = typeof player === 'string'
+    ? player
+    : player?.name_clean ?? player?.name_raw ?? player?.name ?? player?.username;
+  return String(value ?? '').trim();
+}
+
+function renderPlayerList(listElement, players) {
+  if (!listElement) return;
+  listElement.innerHTML = players.length
+    ? players.map((name) => `<li><button type="button" class="online-player-profile" data-player-name="${escapeHTML(name)}"><img class="online-player-avatar" src="SteveBedrock.jpeg" alt="" /><span class="online-player-name">${escapeHTML(name)}</span></button></li>`).join('')
+    : '<li class="empty-state">No players online</li>';
+}
+
+function setPlayerOnlineList(server, players, listElement, countElement) {
+  const onlineNames = new Set(players.map((name) => name.toLowerCase()));
+  playerNamesOnline[server] = onlineNames;
+  const historyForServer = playerHistory[server] && typeof playerHistory[server] === 'object'
+    ? playerHistory[server]
+    : {};
+  const now = Date.now();
+  players.forEach((name) => {
+    historyForServer[name.toLowerCase()] = { name, lastSeen: now };
+  });
+  playerHistory[server] = historyForServer;
+  savePlayerHistory();
+  renderPlayerList(listElement, players);
+  if (countElement) countElement.textContent = String(players.length);
+  if (profileDialog?.open && activeProfilePlayerName) updatePlayerProfile(activeProfilePlayerName);
+}
+
+function formatLastSeen(timestamp) {
+  if (!Number.isFinite(timestamp)) return 'Unknown';
+  const elapsed = Math.max(0, Date.now() - timestamp);
+  if (elapsed < 60_000) return 'Just now';
+  const minutes = Math.floor(elapsed / 60_000);
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+function getLastSeen(server, playerName) {
+  const key = playerName.toLowerCase();
+  if (playerNamesOnline[server].has(key)) return 'Online';
+  const record = playerHistory[server]?.[key];
+  return record ? formatLastSeen(Number(record.lastSeen)) : 'Unknown';
+}
+
+let activeProfilePlayerName = '';
+function updatePlayerProfile(playerName) {
+  document.getElementById('profile-player-name').textContent = playerName;
+  document.getElementById('profile-islandsmp-last-seen').textContent = getLastSeen('islandsmp', playerName);
+  document.getElementById('profile-pvpisland-last-seen').textContent = getLastSeen('pvpisland', playerName);
+}
+
+function showPlayerProfile(playerName) {
+  activeProfilePlayerName = playerName;
+  updatePlayerProfile(playerName);
+  openDialog(profileDialog);
+}
+
+[playerListEl, pvpPlayerListEl].forEach((listElement) => {
+  listElement?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-player-name]');
+    if (button) showPlayerProfile(button.dataset.playerName);
+  });
+});
+
+async function fetchServerStatus(server, host, elements) {
+  try {
+    const response = await fetch(`https://api.mcstatus.io/v2/status/java/${host}`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Status API unavailable');
+    const data = await response.json();
+    if (elements.online) elements.online.textContent = String(data?.players?.online ?? 0);
+    if (elements.max) elements.max.textContent = String(data?.players?.max ?? 100);
+    if (elements.switchCount) elements.switchCount.textContent = String(data?.players?.online ?? 0);
+    const playerData = Array.isArray(data?.players?.list) ? data.players.list : [];
+    const players = playerData.map(getPlayerName).filter(Boolean);
+    setPlayerOnlineList(server, players, elements.list, elements.count);
+  } catch {
+    if (elements.online) elements.online.textContent = '?';
+    if (elements.max) elements.max.textContent = '100';
+    if (elements.switchCount) elements.switchCount.textContent = '?';
+    if (elements.list) elements.list.innerHTML = '<li class="empty-state">Server status unavailable</li>';
+    if (elements.count) elements.count.textContent = '0';
+  }
+}
+
+function refreshServerStatuses() {
+  fetchServerStatus('islandsmp', 'islandsmp.apexmc.co', {
+    online: onlineEl,
+    max: maxEl,
+    list: playerListEl,
+    count: playerCountEl,
+    switchCount: document.getElementById('switch-islandsmp-count'),
+  });
+  fetchServerStatus('pvpisland', 'pvpisland.apexmc.co', {
+    online: pvpOnlineEl,
+    max: pvpMaxEl,
+    list: pvpPlayerListEl,
+    count: pvpPlayerCountEl,
+    switchCount: document.getElementById('switch-pvp-count'),
+  });
+}
+refreshServerStatuses();
+window.setInterval(refreshServerStatuses, 30000);
 
 const canvas = document.getElementById('stars');
 const context = canvas?.getContext('2d');

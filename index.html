@@ -41,9 +41,9 @@
           <a class="menu-badge" href="https://islandsmpmc.craftingstore.net" target="_blank" rel="noopener noreferrer" aria-label="Visit the IslandSMP store (opens in a new tab)">Store ↗</a>
           <button type="button" class="menu-badge menu-tab" data-tab-target="appeal-menu" aria-selected="false">Appeals</button>
         </nav>
-        <h1>IslandSMP</h1>
-        <p class="server-ip">IP: <span>playislandsmp.net</span></p>
-        <p class="server-port">Bedrock Port: <span>25756</span></p>
+        <h1 id="site-title">IslandSMP</h1>
+        <p class="server-ip" id="site-ip">IP: <span>playislandsmp.net</span></p>
+        <p class="server-port" id="site-port">Bedrock Port: <span>25756</span></p>
       </header>
       <main class="content">
         <section id="main-menu" class="tab-panel is-active">
@@ -126,6 +126,7 @@
             <p><strong>NetherCrate Release:</strong> The NetherCrate has arrived.</p><p><strong>Piglin Spawner Release:</strong> A brand new Piglin Spawner is now live.</p>
             <div class="crate-visual reveal"><img src="NetherCrate.jpeg" alt="Nether Crate news image" /><span class="crate-visual-caption">NetherCrate Release</span></div>
           </article>
+          <div class="server-switch-action"><button type="button" class="appeal-action" id="open-server-switcher">Switch Servers</button></div>
         </section>
 
         <section id="appeal-menu" class="tab-panel info-card appeal-menu reveal">
@@ -138,9 +139,64 @@
             <a class="appeal-action" href="https://forms.gle/bSvvWPpjdyHGsxaE8" target="_blank" rel="noopener noreferrer">Report a Player ↗</a>
           </div>
         </section>
+
+        <section id="pvpisland-menu" class="server-page" hidden>
+          <nav class="server-page-tabs" aria-label="PvPIsland navigation">
+            <button type="button" class="server-page-tab is-active" data-server-tab="pvp-main" aria-selected="true">Main Menu</button>
+            <button type="button" class="server-page-tab" data-server-tab="pvp-join" aria-selected="false">How to Join</button>
+          </nav>
+          <div class="server-switch-action"><button type="button" class="appeal-action" id="pvp-open-server-switcher">Switch Servers</button></div>
+          <section id="pvp-main" class="server-page-panel is-active info-card">
+            <h2>PvPIsland</h2>
+            <p>A PvP server from IslandSMP. Join in and battle other players.</p>
+            <div class="server-status pvp-status"><p class="server-status-title"><span class="server-status-indicator" aria-hidden="true"></span>Players <span id="pvp-server-online">?</span>/<span id="pvp-server-max">100</span></p></div>
+            <section class="info-card online-players-menu">
+              <div class="online-players-header"><h2>Players Online</h2><span class="online-player-count" id="pvp-online-player-count">0</span></div>
+              <ul id="pvp-online-player-list" class="online-player-list" aria-live="polite"><li class="empty-state">Loading players...</li></ul>
+            </section>
+          </section>
+          <section id="pvp-join" class="server-page-panel info-card" hidden>
+            <h2>How do I join PvPIsland?</h2>
+            <p>On Java, choose <strong>Add Server</strong> and enter <strong>pvpisland.apexm.co</strong>.</p>
+            <p>On Bedrock, use the address <strong>pvpisland.apexm.co</strong> with port <strong>25756</strong>.</p>
+          </section>
+        </section>
       </main>
     </div>
-    <div id="player-popup" class="player-popup" aria-live="polite"><div class="player-popup-card"><img id="player-popup-avatar" src="Steve.jpeg" alt="Online player avatar" /><span id="player-popup-name"></span></div></div>
+    <dialog id="server-switcher" class="site-dialog" aria-labelledby="server-switcher-title">
+      <div class="dialog-card">
+        <button type="button" class="dialog-close" data-close-dialog aria-label="Close server switcher">×</button>
+        <h2 id="server-switcher-title">Switch Servers</h2>
+        <div class="server-choice-list">
+          <button type="button" class="server-choice pvp-choice" data-select-server="pvpisland">
+            <span class="server-choice-art" aria-hidden="true">⚔</span>
+            <span class="server-choice-name">PvPIsland</span>
+            <span class="server-choice-count"><span id="switch-pvp-count">?</span> players online</span>
+          </button>
+          <button type="button" class="server-choice" data-select-server="islandsmp">
+            <img src="IMG_001.png" alt="" />
+            <span class="server-choice-name">IslandSMP</span>
+            <span class="server-choice-count"><span id="switch-islandsmp-count">?</span> players online</span>
+          </button>
+          <button type="button" class="server-choice server-choice-disabled" disabled>
+            <span class="server-choice-art" aria-hidden="true">⌛</span>
+            <span class="server-choice-name">IslandWorld</span>
+            <span class="server-choice-count">Coming Soon</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="player-profile-dialog" class="site-dialog" aria-labelledby="player-profile-title">
+      <div class="dialog-card profile-card">
+        <button type="button" class="dialog-close" data-close-dialog aria-label="Close player profile">×</button>
+        <h2 id="player-profile-title">Player Profile</h2>
+        <p class="profile-player-name" id="profile-player-name"></p>
+        <div class="profile-last-seen">
+          <p><strong>IslandSMP last seen:</strong> <span id="profile-islandsmp-last-seen">Unknown</span></p>
+          <p><strong>PvPIsland last seen:</strong> <span id="profile-pvpisland-last-seen">Unknown</span></p>
+        </div>
+      </div>
+    </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
     <script src="script.js"></script>
   </body>
