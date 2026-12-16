@@ -1,3 +1,6 @@
+Here’s the full HTML with the **Profiles tabs, Player Profiles section, and profile dialog removed**. The online-player lists are unchanged.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -40,7 +43,6 @@
           <button type="button" class="menu-badge menu-tab" data-tab-target="news-menu" aria-selected="false">News</button>
           <a class="menu-badge" href="https://islandsmpmc.craftingstore.net" target="_blank" rel="noopener noreferrer" aria-label="Visit the IslandSMP store (opens in a new tab)">Store ↗</a>
           <button type="button" class="menu-badge menu-tab" data-tab-target="appeal-menu" aria-selected="false">Appeals</button>
-          <button type="button" class="menu-badge menu-tab" data-tab-target="profiles-menu" aria-selected="false">Profiles</button>
         </nav>
         <h1 id="site-title">IslandSMP</h1>
         <p class="server-ip" id="site-ip">IP: <span>playislandsmp.net</span></p>
@@ -57,32 +59,6 @@
             <div class="online-players-header"><h2>Players Online</h2><span class="online-player-count" id="online-player-count">0</span></div>
             <ul id="online-player-list" class="online-player-list" aria-live="polite"><li class="empty-state">Loading players...</li></ul>
           </section>
-        </section>
-
-        <section id="profiles-menu" class="tab-panel info-card profile-directory reveal">
-          <div class="profile-directory-heading">
-            <div>
-              <span class="profile-directory-eyebrow">IslandSMP + PvPIsland player database</span>
-              <h2>Player Profiles</h2>
-              <p>Search players who have been seen on either server. Online players appear first.</p>
-            </div>
-          </div>
-          <div class="profile-server-artwork">
-            <article class="profile-server-art profile-server-art-islandsmp">
-              <img src="IMG_001.png" alt="IslandSMP server artwork" />
-              <span>IslandSMP</span>
-            </article>
-            <article class="profile-server-art profile-server-art-pvp">
-              <img src="pvpisland.png" alt="PvPIsland server artwork" />
-              <span>PvPIsland</span>
-            </article>
-          </div>
-          <label class="profile-search-label" for="profile-search">Search players</label>
-          <input id="profile-search" class="profile-search" type="search" placeholder="Type a player name..." autocomplete="off" />
-          <p id="profile-directory-count" class="profile-directory-count">Loading players...</p>
-          <ul id="profile-directory-list" class="profile-directory-list" aria-live="polite">
-            <li class="empty-state">Loading player profiles...</li>
-          </ul>
         </section>
 
         <section id="crates-menu" class="tab-panel info-card crate-menu reveal">
@@ -172,7 +148,6 @@
             <button type="button" class="server-page-tab is-active" data-server-tab="pvp-main" aria-selected="true">Main Menu</button>
             <button type="button" class="server-page-tab" data-server-tab="pvp-join" aria-selected="false">How to Join</button>
             <button type="button" class="server-page-tab" data-server-tab="pvp-news" aria-selected="false">News</button>
-            <button type="button" class="server-page-tab" data-server-tab="profiles-menu" aria-selected="false">Profiles</button>
           </nav>
           <div class="server-switch-action"><button type="button" class="appeal-action" id="pvp-open-server-switcher" aria-haspopup="dialog" aria-controls="server-switcher">Switch Servers</button></div>
           <section id="pvp-main" class="server-page-panel is-active info-card">
@@ -223,31 +198,8 @@
         </div>
       </div>
     </dialog>
-    <dialog id="player-profile-dialog" class="site-dialog" aria-labelledby="player-profile-title" aria-modal="true">
-      <div class="dialog-card profile-card">
-        <button type="button" class="dialog-close" data-close-dialog aria-label="Close player profile">×</button>
-        <div class="profile-heading">
-          <div class="profile-title-block">
-            <h2 id="player-profile-title">Player Profile</h2>
-          </div>
-          <div class="profile-player-row">
-            <img id="profile-player-avatar" src="SteveBedrock.jpeg" alt="Player head" />
-            <p class="profile-player-name" id="profile-player-name"></p>
-          </div>
-        </div>
-        <div class="profile-last-seen">
-          <div class="profile-server-history">
-            <div class="profile-server-identity"><img src="IMG_001.png" alt="" /><strong>IslandSMP</strong></div>
-            <p><strong>Last seen:</strong> <span id="profile-islandsmp-last-seen">Unknown</span></p>
-          </div>
-          <div class="profile-server-history profile-server-history-pvp">
-            <div class="profile-server-identity"><img src="pvpisland.png" alt="" /><strong>PvPIsland</strong></div>
-            <p><strong>Last seen:</strong> <span id="profile-pvpisland-last-seen">Unknown</span></p>
-          </div>
-        </div>
-      </div>
-    </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
     <script src="script.js?v=12"></script>
   </body>
 </html>
+```
