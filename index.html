@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Relative URLs resolve correctly beneath the GitHub Pages /Island-SMP/ project path. -->
-    <link rel="stylesheet" href="styles.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=4" />
     <style>
       .news-update { margin-top: 18px; padding: 18px; border: 1px solid rgba(140,255,126,.24); border-radius: 16px; background: rgba(7,18,20,.55); }
       .news-update-latest { border-color: rgba(140,255,126,.52); box-shadow: 0 0 22px rgba(140,255,126,.1); }
@@ -148,6 +148,7 @@
           <div class="server-switch-action"><button type="button" class="appeal-action" id="pvp-open-server-switcher" aria-haspopup="dialog" aria-controls="server-switcher">Switch Servers</button></div>
           <section id="pvp-main" class="server-page-panel is-active info-card">
             <h2>PvPIsland</h2>
+            <img class="server-preview-image" src="IMG_0863.jpeg" alt="Players battling on a PvPIsland arena" />
             <p>A PvP server from IslandSMP. Join in and battle other players.</p>
             <div class="server-status pvp-status"><p class="server-status-title"><span class="server-status-indicator" aria-hidden="true"></span>Players <span id="pvp-server-online">?</span>/<span id="pvp-server-max">100</span></p></div>
             <section class="info-card online-players-menu">
@@ -157,8 +158,8 @@
           </section>
           <section id="pvp-join" class="server-page-panel info-card" hidden>
             <h2>How do I join PvPIsland?</h2>
-            <p>On Java, choose <strong>Add Server</strong> and enter <strong>pvpisland.apexm.co</strong>.</p>
-            <p>On Bedrock, use the address <strong>pvpisland.apexm.co</strong> with port <strong>25756</strong>.</p>
+            <p>On Java, choose <strong>Add Server</strong> and enter <strong>pvpisland.apexmc.co</strong>.</p>
+            <p>On Bedrock, use the address <strong>pvpisland.apexmc.co</strong> with port <strong>25588</strong>.</p>
           </section>
         </section>
       </main>
@@ -169,7 +170,7 @@
         <h2 id="server-switcher-title">Switch Servers</h2>
         <div class="server-choice-list">
           <button type="button" class="server-choice pvp-choice" data-select-server="pvpisland">
-            <span class="server-choice-art" aria-hidden="true">⚔</span>
+            <img src="IMG_0863.jpeg" alt="" />
             <span class="server-choice-name">PvPIsland</span>
             <span class="server-choice-count"><span id="switch-pvp-count">?</span> players online</span>
           </button>
@@ -178,7 +179,7 @@
             <span class="server-choice-name">IslandSMP</span>
             <span class="server-choice-count"><span id="switch-islandsmp-count">?</span> players online</span>
           </button>
-          <button type="button" class="server-choice server-choice-disabled" disabled>
+          <button type="button" class="server-choice server-choice-disabled world-choice" disabled>
             <span class="server-choice-art" aria-hidden="true">⌛</span>
             <span class="server-choice-name">IslandWorld</span>
             <span class="server-choice-count">Coming Soon</span>
@@ -189,8 +190,13 @@
     <dialog id="player-profile-dialog" class="site-dialog" aria-labelledby="player-profile-title" aria-modal="true">
       <div class="dialog-card profile-card">
         <button type="button" class="dialog-close" data-close-dialog aria-label="Close player profile">×</button>
-        <h2 id="player-profile-title">Player Profile</h2>
-        <p class="profile-player-name" id="profile-player-name"></p>
+        <div class="profile-heading">
+          <div>
+            <h2 id="player-profile-title">Player Profile</h2>
+            <p class="profile-player-name" id="profile-player-name"></p>
+          </div>
+          <img id="profile-player-avatar" src="SteveBedrock.jpeg" alt="Player head" />
+        </div>
         <div class="profile-last-seen">
           <p><strong>IslandSMP last seen:</strong> <span id="profile-islandsmp-last-seen">Unknown</span></p>
           <p><strong>PvPIsland last seen:</strong> <span id="profile-pvpisland-last-seen">Unknown</span></p>
@@ -198,6 +204,6 @@
       </div>
     </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
   </body>
 </html>

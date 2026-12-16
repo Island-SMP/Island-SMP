@@ -17,3 +17,7 @@ Released November 25, 2026:
 - Snow Golem Spawner release
 - Snow Golem Spawners are obtained from Snow Crates, not ordered from the shop
 - And more
+
+## Player last-seen tracking
+
+The `update-last-seen` GitHub Actions workflow checks IslandSMP and PvPIsland every five minutes and can also be started manually. It updates `data/last-seen.json` only when player presence changes. That JSON is served publicly with the GitHub Pages site and powers the live timers in player profiles. Player records use UUIDs when the status API provides them; otherwise, usernames (including Bedrock prefixes) remain distinct keys.
