@@ -225,8 +225,10 @@ body.pvp-mode .server-ip span {
 }
 
 .photo-panel {
+  max-width: 900px;
+  width: 100%;
   border-radius: 28px;
-  margin-bottom: 26px;
+  margin: 0 auto 26px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -238,7 +240,7 @@ body.pvp-mode .server-ip span {
 .photo-panel img {
   display: block;
   width: 100%;
-  height: min(62vw, 460px);
+  height: min(70vw, 520px);
   object-fit: cover;
   border-radius: inherit;
   filter: saturate(1.12) contrast(1.08);
@@ -1183,7 +1185,7 @@ strong {
   }
 
   .photo-panel img {
-    height: 270px;
+    height: 320px;
   }
 
   .menu-tabs {
