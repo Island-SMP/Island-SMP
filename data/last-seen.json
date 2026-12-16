@@ -4,7 +4,7 @@
       "name": "TheWardenEd",
       "islandSMP": {
         "online": true,
-        "lastSeen": null
+        "lastSeen": 1797386551138
       },
       "pvpIsland": {
         "online": false,
@@ -15,7 +15,18 @@
       "name": "dtraberthegoat",
       "islandSMP": {
         "online": true,
+        "lastSeen": 1797386551138
+      },
+      "pvpIsland": {
+        "online": false,
         "lastSeen": null
+      }
+    },
+    "uuid:00000000-0000-0000-0009-01f5619afab9": {
+      "name": ".The_Warden_Ed",
+      "islandSMP": {
+        "online": true,
+        "lastSeen": 1797386551138
       },
       "pvpIsland": {
         "online": false,
