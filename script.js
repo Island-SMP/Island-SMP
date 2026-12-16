@@ -189,7 +189,6 @@ const profileDirectoryCountEl = document.getElementById('profile-directory-count
 const livePlayerNames = { islandsmp: new Set(), pvpisland: new Set() };
 const livePlayerDisplayNames = { islandsmp: new Map(), pvpisland: new Map() };
 const livePlayerListsComplete = { islandsmp: false, pvpisland: false };
-const pendingLastSeen = { islandsmp: new Map(), pvpisland: new Map() };
 let lastSeenData = null;
 let activeProfilePlayerName = '';
 let profileTimer = null;
@@ -232,13 +231,9 @@ function serverEntryStatus(record, server) {
   const liveServer = server === 'islandSMP' ? 'islandsmp' : 'pvpisland';
   const liveNames = livePlayerNames[liveServer];
   if (typeof record?.name === 'string' && liveNames.has(record.name.toLowerCase())) return 'Online now';
-  const pendingTimestamp = typeof record?.name === 'string'
-    ? pendingLastSeen[liveServer].get(record.name.toLowerCase())
-    : null;
-  if (Number.isFinite(pendingTimestamp)) return formatLastSeen(pendingTimestamp);
   const entry = record?.[server];
   if (livePlayerListsComplete[liveServer] && entry?.online === true) {
-    return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Never played';
+    return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Last seen update pending';
   }
   if (entry?.online === true) return 'Online now';
   return Number.isFinite(entry?.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Never played';
@@ -290,17 +285,6 @@ function setPlayerOnlineList(server, players, reportedCount, listElement, countE
   livePlayerNames[server] = new Set(players.map((name) => name.toLowerCase()));
   livePlayerDisplayNames[server] = new Map(players.map((name) => [name.toLowerCase(), name]));
   livePlayerListsComplete[server] = reportedCount === 0 || players.length >= reportedCount;
-  for (const name of livePlayerNames[server]) pendingLastSeen[server].delete(name);
-  if (livePlayerListsComplete[server]) {
-    const dataKey = server === 'islandsmp' ? 'islandSMP' : 'pvpIsland';
-    for (const record of Object.values(lastSeenData?.players ?? {})) {
-      if (typeof record?.name !== 'string' || record[dataKey]?.online !== true) continue;
-      const key = record.name.toLowerCase();
-      if (!livePlayerNames[server].has(key) && !pendingLastSeen[server].has(key)) {
-        pendingLastSeen[server].set(key, Date.now());
-      }
-    }
-  }
   renderPlayerList(listElement, players);
   if (countElement) countElement.textContent = String(players.length);
   renderProfileDirectory();
@@ -332,10 +316,8 @@ function updatePlayerProfile(playerName) {
     const liveSet = livePlayerNames[liveServer];
     if (liveSet.has(playerName.toLowerCase())) return 'Online now';
     const entry = findLastSeenEntry(server, playerName);
-    const localTimestamp = pendingLastSeen[liveServer].get(playerName.toLowerCase());
-    if (Number.isFinite(localTimestamp)) return formatLastSeen(localTimestamp);
     if (livePlayerListsComplete[liveServer] && entry?.online === true) {
-      return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Never played';
+      return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Last seen update pending';
     }
     if (entry?.online === true) return 'Online now';
     if (!lastSeenData) return 'Unknown';
@@ -360,14 +342,6 @@ async function loadLastSeenData() {
     const response = await fetch(`${lastSeenDataUrl}?t=${Date.now()}`, { cache: 'no-store' });
     if (!response.ok) throw new Error(`Last-seen data request failed: ${response.status}`);
     lastSeenData = await response.json();
-    for (const record of Object.values(lastSeenData?.players ?? {})) {
-      if (typeof record?.name !== 'string') continue;
-      for (const [server, dataKey] of [['islandsmp', 'islandSMP'], ['pvpisland', 'pvpIsland']]) {
-        if (record[dataKey]?.online === false && Number.isFinite(record[dataKey].lastSeen)) {
-          pendingLastSeen[server].delete(record.name.toLowerCase());
-        }
-      }
-    }
     renderProfileDirectory();
     if (activeProfilePlayerName) updatePlayerProfile(activeProfilePlayerName);
   })();

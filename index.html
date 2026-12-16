@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Relative URLs resolve correctly beneath the GitHub Pages /Island-SMP/ project path. -->
-    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=7" />
     <style>
       .news-update { margin-top: 18px; padding: 18px; border: 1px solid rgba(140,255,126,.24); border-radius: 16px; background: rgba(7,18,20,.55); }
       .news-update-latest { border-color: rgba(140,255,126,.52); box-shadow: 0 0 22px rgba(140,255,126,.1); }
@@ -48,7 +48,7 @@
       </header>
       <main class="content">
         <section id="main-menu" class="tab-panel is-active">
-          <section class="photo-panel reveal"><img src="IMG_0863.jpeg" alt="IslandSMP server scenery" /></section>
+          <section class="photo-panel reveal"><img src="IMG_001.png" alt="IslandSMP server artwork" /></section>
           <section class="info-card reveal"><h2>What is IslandSMP?</h2><p>IslandSMP is a fun and friendly public Minecraft Survival Server.</p></section>
           <section class="info-card reveal"><h2>How do I join IslandSMP?</h2><p>On Java, choose <strong>Add Server</strong> and enter <strong>playislandsmp.net</strong>.</p><p>On Bedrock, use the address <strong>playislandsmp.net</strong> with port <strong>25756</strong>.</p></section>
           <section class="info-card reveal"><h2>How do I check my money?</h2><p>Type <strong>/bal</strong> or <strong>/baltop</strong>. You can also use <strong>/shop</strong> and look for the sunflower icon to see your balance. The aliases <strong>/balance</strong> and <strong>/balancetop</strong> work too.</p></section>
@@ -69,7 +69,7 @@
           </div>
           <div class="profile-server-artwork">
             <article class="profile-server-art profile-server-art-islandsmp">
-              <img src="IMG_0863.jpeg" alt="IslandSMP server screenshot" />
+              <img src="IMG_001.png" alt="IslandSMP server artwork" />
               <span>IslandSMP</span>
             </article>
             <article class="profile-server-art profile-server-art-pvp">
@@ -176,8 +176,8 @@
           </nav>
           <div class="server-switch-action"><button type="button" class="appeal-action" id="pvp-open-server-switcher" aria-haspopup="dialog" aria-controls="server-switcher">Switch Servers</button></div>
           <section id="pvp-main" class="server-page-panel is-active info-card">
-            <h2>PvPIsland</h2>
             <img class="server-preview-image" src="pvpisland.png" alt="PvPIsland server artwork with Minecraft combat equipment" />
+            <h2>PvPIsland</h2>
             <p>A PvP server from IslandSMP. Join in and battle other players.</p>
             <div class="server-status pvp-status"><p class="server-status-title"><span class="server-status-indicator" aria-hidden="true"></span>Players <span id="pvp-server-online">?</span>/<span id="pvp-server-max">100</span></p></div>
             <section class="info-card online-players-menu">
@@ -206,7 +206,7 @@
         <h2 id="server-switcher-title">Switch Servers</h2>
         <div class="server-choice-list">
           <button type="button" class="server-choice pvp-choice" data-select-server="pvpisland">
-            <span class="server-choice-art" aria-hidden="true">⚔</span>
+            <img src="pvpisland.png" alt="" />
             <span class="server-choice-name">PvPIsland</span>
             <span class="server-choice-count"><span id="switch-pvp-count">?</span> players online</span>
           </button>
@@ -236,12 +236,18 @@
           </div>
         </div>
         <div class="profile-last-seen">
-          <p><strong>IslandSMP last seen:</strong> <span id="profile-islandsmp-last-seen">Unknown</span></p>
-          <p><strong>PvPIsland last seen:</strong> <span id="profile-pvpisland-last-seen">Unknown</span></p>
+          <div class="profile-server-history">
+            <div class="profile-server-identity"><img src="IMG_001.png" alt="" /><strong>IslandSMP</strong></div>
+            <p><strong>Last seen:</strong> <span id="profile-islandsmp-last-seen">Unknown</span></p>
+          </div>
+          <div class="profile-server-history profile-server-history-pvp">
+            <div class="profile-server-identity"><img src="pvpisland.png" alt="" /><strong>PvPIsland</strong></div>
+            <p><strong>Last seen:</strong> <span id="profile-pvpisland-last-seen">Unknown</span></p>
+          </div>
         </div>
       </div>
     </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
-    <script src="script.js?v=6"></script>
+    <script src="script.js?v=7"></script>
   </body>
 </html>

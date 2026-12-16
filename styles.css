@@ -240,6 +240,11 @@ body.pvp-mode .server-ip span {
   animation: photoPulse 6s ease-in-out infinite alternate;
 }
 
+#main-menu .photo-panel img {
+  object-fit: contain;
+  background: radial-gradient(circle, rgba(140, 255, 126, 0.1), rgba(3, 9, 18, 0.9) 72%);
+}
+
 .info-card {
   max-width: 900px;
   width: 100%;
@@ -1017,6 +1022,50 @@ strong {
   gap: 12px;
 }
 
+.profile-server-history {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(140, 255, 126, 0.22);
+  border-radius: 12px;
+  background: rgba(10, 25, 18, 0.48);
+  animation: profileRowEnter 0.32s ease both;
+}
+
+.profile-server-history-pvp {
+  border-color: rgba(255, 68, 94, 0.28);
+  background: rgba(38, 10, 20, 0.42);
+  animation-delay: 0.06s;
+}
+
+.profile-server-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-weight: 800;
+}
+
+.profile-server-identity img {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(140, 255, 126, 0.32);
+  border-radius: 8px;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.profile-server-history-pvp .profile-server-identity img {
+  border-color: rgba(255, 68, 94, 0.42);
+}
+
+.profile-server-history:hover .profile-server-identity img {
+  transform: scale(1.08) rotate(-2deg);
+}
+
 .profile-last-seen p {
   margin: 0;
   color: var(--muted);
@@ -1198,6 +1247,11 @@ strong {
   width: 100%;
   height: 136px;
   object-fit: cover;
+}
+
+.profile-server-art-islandsmp img {
+  object-fit: contain;
+  background: rgba(3, 9, 18, 0.9);
 }
 
 .profile-server-art > span {
@@ -1532,6 +1586,15 @@ body.pvp-mode .site-dialog {
   box-shadow: 0 0 48px rgba(255, 51, 82, 0.2);
 }
 
+body.pvp-mode .profile-server-history {
+  border-color: rgba(255, 68, 94, 0.32);
+  background: rgba(38, 10, 20, 0.5);
+}
+
+body.pvp-mode .profile-server-identity img {
+  border-color: rgba(255, 68, 94, 0.5);
+}
+
 body.pvp-mode .dialog-card h2,
 body.pvp-mode .profile-heading .profile-player-name {
   color: #ffc0c9;
@@ -1575,6 +1638,10 @@ body.pvp-mode .world-choice {
 
 @media (max-width: 520px) {
   .profile-server-artwork {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-server-history {
     grid-template-columns: 1fr;
   }
 }
