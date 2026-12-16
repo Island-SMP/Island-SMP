@@ -14,8 +14,11 @@ test('records player arrival and sets lastSeen only on the online-to-offline tra
   }];
 
   updateHistory(history, onlineResult, 1000);
-  assert.deepEqual(history.players['name:alex'].islandSMP, { online: true, lastSeen: null });
+  assert.deepEqual(history.players['name:alex'].islandSMP, { online: true, lastSeen: 1000 });
   assert.deepEqual(history.players['name:alex'].pvpIsland, { online: false, lastSeen: null });
+
+  updateHistory(history, onlineResult, 1500);
+  assert.deepEqual(history.players['name:alex'].islandSMP, { online: true, lastSeen: 1000 });
 
   updateHistory(history, [{ key: 'islandSMP', players: [], canMarkMissingOffline: true }], 2000);
   assert.deepEqual(history.players['name:alex'].islandSMP, { online: false, lastSeen: 2000 });

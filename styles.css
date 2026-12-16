@@ -17,6 +17,11 @@
   --orange: #ffb347;
 }
 
+@keyframes lastSeenTextEnter {
+  from { opacity: 0.55; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -1070,6 +1075,11 @@ strong {
   margin: 0;
   color: var(--muted);
   line-height: 1.6;
+  animation: lastSeenTextEnter 0.32s ease both;
+}
+
+.profile-last-seen p:nth-child(2) {
+  animation-delay: 0.06s;
 }
 
 .profile-last-seen strong {
@@ -1357,6 +1367,10 @@ strong {
   animation: profileRowEnter 0.32s ease both;
 }
 
+.profile-directory-item:nth-child(3n + 1) { animation-delay: 0.03s; }
+.profile-directory-item:nth-child(3n + 2) { animation-delay: 0.07s; }
+.profile-directory-item:nth-child(3n) { animation-delay: 0.11s; }
+
 .profile-directory-player-info {
   display: grid;
   min-width: 0;
@@ -1384,6 +1398,16 @@ strong {
   background: var(--lime);
   box-shadow: 0 0 12px var(--lime);
   animation: statusPulse 1.8s ease-in-out infinite;
+}
+
+.profile-directory-player:hover .online-player-avatar,
+.online-player-profile:hover .online-player-avatar {
+  transform: rotate(-5deg) scale(1.08);
+  box-shadow: 0 0 16px rgba(140, 255, 126, 0.3);
+}
+
+.online-player-avatar {
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
 }
 
 .profile-player-row {
@@ -1553,6 +1577,11 @@ body.pvp-mode .profile-directory-player:focus-visible {
 body.pvp-mode .profile-directory-online-dot.is-online {
   background: #ff445e;
   box-shadow: 0 0 12px #ff445e;
+}
+
+body.pvp-mode .profile-directory-player:hover .online-player-avatar,
+body.pvp-mode .online-player-profile:hover .online-player-avatar {
+  box-shadow: 0 0 16px rgba(255, 68, 94, 0.32);
 }
 
 body.pvp-mode .profile-server-art,

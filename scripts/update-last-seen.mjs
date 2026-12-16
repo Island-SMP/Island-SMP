@@ -100,6 +100,9 @@ export function updateHistory(history, serverResults, now = Date.now()) {
       onlineIds.add(player.id);
       const record = ensurePlayerRecord(players, player.id, player.name);
       record[key].online = true;
+      if (!Number.isFinite(record[key].lastSeen)) {
+        record[key].lastSeen = now;
+      }
     }
 
     if (!canMarkMissingOffline) continue;
