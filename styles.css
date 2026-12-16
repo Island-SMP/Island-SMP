@@ -225,7 +225,7 @@ body.pvp-mode .server-ip span {
 }
 
 .photo-panel {
-  max-width: 900px;
+  max-width: 460px;
   width: 100%;
   border-radius: 28px;
   margin: 0 auto 26px;
@@ -240,7 +240,8 @@ body.pvp-mode .server-ip span {
 .photo-panel img {
   display: block;
   width: 100%;
-  height: min(70vw, 520px);
+  height: auto;
+  aspect-ratio: 592 / 760;
   object-fit: cover;
   border-radius: inherit;
   filter: saturate(1.12) contrast(1.08);
@@ -248,8 +249,7 @@ body.pvp-mode .server-ip span {
 }
 
 #main-menu .photo-panel img {
-  object-fit: contain;
-  background: radial-gradient(circle, rgba(140, 255, 126, 0.1), rgba(3, 9, 18, 0.9) 72%);
+  object-fit: cover;
 }
 
 .info-card {
@@ -1182,10 +1182,6 @@ strong {
 
   .info-card {
     padding: 22px 18px 20px;
-  }
-
-  .photo-panel img {
-    height: 320px;
   }
 
   .menu-tabs {

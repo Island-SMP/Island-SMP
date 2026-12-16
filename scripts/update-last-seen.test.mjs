@@ -20,11 +20,23 @@ test('records player arrival and sets lastSeen only on the online-to-offline tra
   updateHistory(history, onlineResult, 1500);
   assert.deepEqual(history.players['name:alex'].islandSMP, { online: true, lastSeen: 1000 });
 
+  updateHistory(history, [{
+    key: 'pvpIsland',
+    players: [{ id: 'name:alex', name: 'Alex' }],
+    canMarkMissingOffline: true,
+  }], 1500);
+  assert.deepEqual(history.players['name:alex'].pvpIsland, { online: true, lastSeen: 1500 });
+
   updateHistory(history, [{ key: 'islandSMP', players: [], canMarkMissingOffline: true }], 2000);
   assert.deepEqual(history.players['name:alex'].islandSMP, { online: false, lastSeen: 2000 });
 
+  updateHistory(history, [{ key: 'pvpIsland', players: [], canMarkMissingOffline: true }], 2500);
+  assert.deepEqual(history.players['name:alex'].pvpIsland, { online: false, lastSeen: 2500 });
+
   updateHistory(history, [{ key: 'islandSMP', players: [], canMarkMissingOffline: true }], 3000);
   assert.deepEqual(history.players['name:alex'].islandSMP, { online: false, lastSeen: 2000 });
+  updateHistory(history, [{ key: 'pvpIsland', players: [], canMarkMissingOffline: true }], 3000);
+  assert.deepEqual(history.players['name:alex'].pvpIsland, { online: false, lastSeen: 2500 });
 });
 
 test('keeps Java and prefixed Bedrock usernames as distinct identities', () => {
@@ -58,7 +70,34 @@ test('does not mark players offline when the status API only returns a partial s
     canMarkMissingOffline: false,
   }], 2000);
 
-  assert.deepEqual(history.players['name:alex'].islandSMP, { online: true, lastSeen: null });
+  assert.deepEqual(history.players['name:alex'].islandSMP, { online: true, lastSeen: 2000 });
+});
+
+test('preserves every offline player record when the complete server list changes', () => {
+  const history = {
+    players: {
+      'name:alex': {
+        name: 'Alex',
+        islandSMP: { online: true, lastSeen: null },
+        pvpIsland: { online: false, lastSeen: null },
+      },
+      'name:blair': {
+        name: 'Blair',
+        islandSMP: { online: false, lastSeen: 500 },
+        pvpIsland: { online: false, lastSeen: null },
+      },
+    },
+  };
+
+  updateHistory(history, [{
+    key: 'islandSMP',
+    players: [{ id: 'name:casey', name: 'Casey' }],
+    canMarkMissingOffline: true,
+  }], 1000);
+
+  assert.deepEqual(Object.keys(history.players).sort(), ['name:alex', 'name:blair', 'name:casey']);
+  assert.deepEqual(history.players['name:alex'].islandSMP, { online: false, lastSeen: 1000 });
+  assert.deepEqual(history.players['name:blair'].islandSMP, { online: false, lastSeen: 500 });
 });
 
 test('writes the data file only when tracker values change', async () => {
@@ -73,7 +112,7 @@ test('writes the data file only when tracker values change', async () => {
         online: true,
         players: {
           online: 1,
-          list: [{ name_clean: 'Alex' }],
+          list: ['Alex'],
         },
       }),
     };

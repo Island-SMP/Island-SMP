@@ -189,21 +189,10 @@ const profileDirectoryCountEl = document.getElementById('profile-directory-count
 const livePlayerNames = { islandsmp: new Set(), pvpisland: new Set() };
 const livePlayerDisplayNames = { islandsmp: new Map(), pvpisland: new Map() };
 const livePlayerListsComplete = { islandsmp: false, pvpisland: false };
-const fallbackLastSeenKey = 'islandsmp-last-seen-fallback-v1';
-let fallbackLastSeen = { islandsmp: {}, pvpisland: {} };
 try {
-  const savedFallback = JSON.parse(window.localStorage.getItem(fallbackLastSeenKey) ?? 'null');
-  if (savedFallback && typeof savedFallback === 'object') {
-    for (const server of ['islandsmp', 'pvpisland']) {
-      if (savedFallback[server] && typeof savedFallback[server] === 'object') {
-        fallbackLastSeen[server] = Object.fromEntries(
-          Object.entries(savedFallback[server]).filter(([, timestamp]) => Number.isFinite(timestamp)),
-        );
-      }
-    }
-  }
+  window.localStorage.removeItem('islandsmp-last-seen-fallback-v1');
 } catch {
-  fallbackLastSeen = { islandsmp: {}, pvpisland: {} };
+  // The shared tracker remains authoritative when browser storage is unavailable.
 }
 let lastSeenData = null;
 let activeProfilePlayerName = '';
@@ -249,26 +238,10 @@ function serverEntryStatus(record, server) {
   if (typeof record?.name === 'string' && liveNames.has(record.name.toLowerCase())) return 'Online now';
   const entry = record?.[server];
   if (livePlayerListsComplete[liveServer] && entry?.online === true) {
-    const timestamp = Number.isFinite(entry.lastSeen)
-      ? entry.lastSeen
-      : getFallbackLastSeen(liveServer, record.name);
-    return formatLastSeen(timestamp);
+    return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Unknown';
   }
   if (entry?.online === true) return 'Online now';
   return Number.isFinite(entry?.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Never played';
-}
-
-function getFallbackLastSeen(server, playerName) {
-  const key = playerName.toLowerCase();
-  if (!Number.isFinite(fallbackLastSeen[server][key])) {
-    fallbackLastSeen[server][key] = Date.now();
-    try {
-      window.localStorage.setItem(fallbackLastSeenKey, JSON.stringify(fallbackLastSeen));
-    } catch {
-      // Keep the elapsed timer running in memory if storage is unavailable.
-    }
-  }
-  return fallbackLastSeen[server][key];
 }
 
 function recordIsOnline(record) {
@@ -336,7 +309,12 @@ function findLastSeenEntry(server, playerName) {
   const records = Object.values(lastSeenData?.players ?? {});
   const matches = records.filter((record) => typeof record?.name === 'string'
     && record.name.toLowerCase() === playerName.toLowerCase());
-  matches.sort((a, b) => Number(b?.[server]?.online === true) - Number(a?.[server]?.online === true)
+  const liveServer = server === 'islandSMP' ? 'islandsmp' : 'pvpisland';
+  const isLive = livePlayerNames[liveServer].has(playerName.toLowerCase());
+  const preference = (record) => isLive
+    ? Number(record?.[server]?.online === true)
+    : Number(record?.[server]?.online === false);
+  matches.sort((a, b) => preference(b) - preference(a)
     || Number(b?.[server]?.lastSeen ?? 0) - Number(a?.[server]?.lastSeen ?? 0));
   return matches[0]?.[server];
 }
@@ -349,10 +327,7 @@ function updatePlayerProfile(playerName) {
     if (liveSet.has(playerName.toLowerCase())) return 'Online now';
     const entry = findLastSeenEntry(server, playerName);
     if (livePlayerListsComplete[liveServer] && entry?.online === true) {
-      const timestamp = Number.isFinite(entry.lastSeen)
-        ? entry.lastSeen
-        : getFallbackLastSeen(liveServer, playerName);
-      return formatLastSeen(timestamp);
+      return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Unknown';
     }
     if (entry?.online === true) return 'Online now';
     if (!lastSeenData) return 'Unknown';
@@ -367,6 +342,7 @@ function stopProfileTimer() {
     window.clearInterval(profileTimer);
     profileTimer = null;
   }
+  activeProfilePlayerName = '';
 }
 
 profileDialog?.addEventListener('close', stopProfileTimer);
@@ -378,14 +354,6 @@ async function loadLastSeenData() {
     if (!response.ok) throw new Error(`Last-seen data request failed: ${response.status}`);
     lastSeenData = await response.json();
     renderProfileDirectory();
-    for (const [server, dataKey] of [['islandsmp', 'islandSMP'], ['pvpisland', 'pvpIsland']]) {
-      for (const record of Object.values(lastSeenData?.players ?? {})) {
-        if (typeof record?.name !== 'string') continue;
-        if (record[dataKey]?.online === false && Number.isFinite(record[dataKey].lastSeen)) {
-          delete fallbackLastSeen[server][record.name.toLowerCase()];
-        }
-      }
-    }
     if (activeProfilePlayerName) updatePlayerProfile(activeProfilePlayerName);
   })();
   try {
@@ -411,8 +379,9 @@ function showPlayerProfile(playerName) {
     avatar.src = playerAvatarUrl(playerName);
   }
   openDialog(profileDialog);
+  const timerPlayerName = playerName;
   profileTimer = window.setInterval(() => {
-    if (activeProfilePlayerName) updatePlayerProfile(activeProfilePlayerName);
+    if (activeProfilePlayerName === timerPlayerName) updatePlayerProfile(timerPlayerName);
   }, 1000);
   loadLastSeenData()
     .catch((error) => {

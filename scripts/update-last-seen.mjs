@@ -11,6 +11,7 @@ const SERVERS = [
 const STATUS_API = 'https://api.mcstatus.io/v2/status/java';
 
 function playerName(player) {
+  if (typeof player === 'string') return player.trim();
   const name = player?.name_clean ?? player?.name_raw ?? player?.name ?? player?.username;
   return typeof name === 'string' ? name.trim() : '';
 }
@@ -93,6 +94,14 @@ function ensurePlayerRecord(players, id, name) {
 
 export function updateHistory(history, serverResults, now = Date.now()) {
   const players = history.players;
+
+  for (const existing of Object.values(players)) {
+    for (const { key } of SERVERS) {
+      if (existing?.[key]?.online === true && !Number.isFinite(existing[key].lastSeen)) {
+        existing[key].lastSeen = now;
+      }
+    }
+  }
 
   for (const { key, players: onlinePlayers, canMarkMissingOffline } of serverResults) {
     const onlineIds = new Set();
