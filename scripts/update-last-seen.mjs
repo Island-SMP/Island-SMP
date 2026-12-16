@@ -16,9 +16,16 @@ function playerName(player) {
 }
 
 function playerIdentity(player, name) {
-  const uuid = typeof player?.uuid === 'string'
+  const uuidCandidate = typeof player?.uuid === 'string'
     ? player.uuid
-    : player?.uuid?.id ?? player?.uuid?.raw ?? (typeof player?.id === 'string' ? player.id : '');
+    : typeof player?.uuid?.id === 'string'
+      ? player.uuid.id
+      : typeof player?.uuid?.raw === 'string'
+        ? player.uuid.raw
+        : typeof player?.id === 'string'
+          ? player.id
+          : '';
+  const uuid = uuidCandidate.trim();
   return uuid ? `uuid:${uuid.toLowerCase()}` : `name:${name.toLowerCase()}`;
 }
 

@@ -21,3 +21,5 @@ Released November 25, 2026:
 ## Player last-seen tracking
 
 The `update-last-seen` GitHub Actions workflow checks IslandSMP and PvPIsland every five minutes and can also be started manually. It updates `data/last-seen.json` only when player presence changes. That JSON is served publicly with the GitHub Pages site and powers the live timers in player profiles. Player records use UUIDs when the status API provides them; otherwise, usernames (including Bedrock prefixes) remain distinct keys.
+
+The Profiles tab lists tracked players with online players first and a name search for offline players. The selected server and tab are saved in the browser so a page refresh returns to the same view.

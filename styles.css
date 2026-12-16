@@ -1154,6 +1154,431 @@ strong {
   }
 }
 
+.profile-directory {
+  max-width: 900px;
+}
+
+.profile-directory-heading h2 {
+  margin: 8px 0;
+}
+
+.profile-directory-heading p {
+  margin: 0 0 18px;
+}
+
+.profile-directory-eyebrow,
+.pvp-news-badge {
+  color: var(--lime-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.profile-server-artwork {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 24px;
+}
+
+.profile-server-art {
+  position: relative;
+  min-height: 136px;
+  overflow: hidden;
+  border: 1px solid rgba(140, 255, 126, 0.32);
+  border-radius: 16px;
+  background: rgba(5, 15, 20, 0.72);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.profile-server-art img,
+.profile-server-art-placeholder {
+  display: block;
+  width: 100%;
+  height: 136px;
+  object-fit: cover;
+}
+
+.profile-server-art > span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px 12px 10px;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.86));
+}
+
+.profile-server-art-pvp {
+  border-color: rgba(255, 68, 94, 0.38);
+}
+
+.profile-server-art-placeholder {
+  display: grid;
+  place-items: center;
+  color: #ff6075;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 68, 94, 0.2), transparent 48%), linear-gradient(145deg, #180a13, #070a12);
+}
+
+.profile-server-art-placeholder span {
+  font-size: 2rem;
+  text-shadow: 0 0 18px rgba(255, 68, 94, 0.72);
+  animation: profileArtFloat 3s ease-in-out infinite alternate;
+}
+
+.profile-search-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.profile-search {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid rgba(140, 255, 126, 0.36);
+  border-radius: 12px;
+  color: var(--text);
+  background: rgba(4, 12, 18, 0.78);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.profile-search::placeholder {
+  color: rgba(191, 216, 213, 0.62);
+}
+
+.profile-search:focus {
+  border-color: var(--lime);
+  background: rgba(4, 12, 18, 0.94);
+  box-shadow: 0 0 0 3px rgba(140, 255, 126, 0.1), 0 0 22px rgba(140, 255, 126, 0.12);
+  outline: none;
+}
+
+.profile-directory-count {
+  margin: 12px 0 !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem !important;
+}
+
+.profile-directory-list {
+  display: grid;
+  max-height: 460px;
+  gap: 9px;
+  overflow: auto;
+  margin: 0;
+  padding: 2px 6px 2px 0;
+  list-style: none;
+  scrollbar-color: rgba(140, 255, 126, 0.38) rgba(255, 255, 255, 0.04);
+  scrollbar-width: thin;
+}
+
+.profile-directory-player {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 10px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid rgba(140, 255, 126, 0.18);
+  border-radius: 13px;
+  color: var(--text);
+  text-align: left;
+  background: rgba(10, 25, 18, 0.62);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-directory-player:hover,
+.profile-directory-player:focus-visible {
+  transform: translateX(3px);
+  border-color: rgba(140, 255, 126, 0.54);
+  box-shadow: 0 0 20px rgba(140, 255, 126, 0.1);
+  outline: none;
+}
+
+.profile-directory-item {
+  animation: profileRowEnter 0.32s ease both;
+}
+
+.profile-directory-player-info {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.profile-directory-player-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-directory-player-info > span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.profile-directory-online-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(191, 216, 213, 0.38);
+}
+
+.profile-directory-online-dot.is-online {
+  background: var(--lime);
+  box-shadow: 0 0 12px var(--lime);
+  animation: statusPulse 1.8s ease-in-out infinite;
+}
+
+.profile-player-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  margin: 0 48px 20px 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(140, 255, 126, 0.22);
+  border-radius: 13px;
+  background: rgba(10, 25, 18, 0.48);
+  animation: profileRowEnter 0.32s ease both;
+}
+
+.profile-heading {
+  display: block;
+  padding: 0;
+}
+
+.profile-heading h2 {
+  margin: 0 48px 12px 0;
+}
+
+.profile-heading .profile-player-name {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-heading .profile-player-row img {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  margin: 0;
+  border-color: rgba(140, 255, 126, 0.48);
+  border-radius: 9px;
+  box-shadow: 0 0 16px rgba(140, 255, 126, 0.13);
+}
+
+.pvp-photo-placeholder {
+  display: grid;
+  min-height: 178px;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  margin: 0 auto 18px;
+  border: 1px dashed rgba(255, 68, 94, 0.56);
+  border-radius: 16px;
+  color: #ffc0c9;
+  background: radial-gradient(circle at center, rgba(255, 68, 94, 0.14), transparent 55%), rgba(25, 8, 16, 0.72);
+  animation: serverImageEnter 0.7s ease both;
+}
+
+.pvp-photo-placeholder span {
+  color: #ff526d;
+  font-size: 2rem;
+  text-shadow: 0 0 18px rgba(255, 68, 94, 0.65);
+}
+
+.pvp-photo-placeholder small {
+  color: rgba(255, 192, 201, 0.68);
+}
+
+.pvp-news-panel {
+  text-align: center;
+  border-color: rgba(255, 68, 94, 0.45);
+  box-shadow: 0 0 28px rgba(255, 51, 82, 0.1);
+}
+
+.pvp-news-panel h2 {
+  margin-top: 10px;
+  color: #ff7184;
+  text-shadow: 0 0 20px rgba(255, 51, 82, 0.42);
+  animation: pvpNewsGlow 2.4s ease-in-out infinite alternate;
+}
+
+.pvp-news-panel code {
+  color: #ffc0c9;
+  font: inherit;
+  font-weight: 800;
+}
+
+body.pvp-mode {
+  --panel-border: rgba(255, 78, 101, 0.42);
+  --lime: #ff445e;
+  --lime-soft: #ffc0c9;
+  --shadow: rgba(255, 68, 94, 0.5);
+  background:
+    radial-gradient(circle at top, rgba(255, 47, 76, 0.18), transparent 30%),
+    linear-gradient(180deg, #10050d 0%, #080912 100%);
+}
+
+body.pvp-mode .server-ip span,
+body.pvp-mode .server-port span {
+  color: #ffc0c9;
+}
+
+body.pvp-mode .server-status-title {
+  color: #ffc0c9;
+  text-shadow: 0 0 10px rgba(255, 51, 82, 0.6), 0 0 22px rgba(255, 51, 82, 0.35);
+}
+
+body.pvp-mode .server-status-indicator {
+  background: #ff445e;
+  box-shadow: 0 0 12px rgba(255, 51, 82, 0.9);
+}
+
+body.pvp-mode .info-card {
+  border-color: rgba(255, 68, 94, 0.35);
+}
+
+body.pvp-mode .info-card:hover {
+  border-color: rgba(255, 68, 94, 0.64);
+  box-shadow: 0 0 30px rgba(255, 68, 94, 0.12);
+}
+
+body.pvp-mode .info-card h2,
+body.pvp-mode .profile-directory-eyebrow {
+  color: #ffc0c9;
+  text-shadow: 0 0 16px rgba(255, 51, 82, 0.3);
+}
+
+body.pvp-mode .server-switch-action .appeal-action {
+  border-color: #ff526d !important;
+  background: rgba(79, 10, 25, 0.78) !important;
+  box-shadow: 0 0 18px rgba(255, 51, 82, 0.13);
+}
+
+body.pvp-mode .online-player-count {
+  border-color: rgba(255, 68, 94, 0.62);
+  color: #ffc0c9;
+  background: rgba(255, 68, 94, 0.11);
+}
+
+body.pvp-mode .online-player-list li {
+  border-color: rgba(255, 68, 94, 0.24);
+  background: rgba(38, 10, 20, 0.7);
+  box-shadow: inset 0 0 12px rgba(255, 68, 94, 0.05);
+}
+
+body.pvp-mode .online-player-avatar,
+body.pvp-mode .profile-player-row {
+  border-color: rgba(255, 68, 94, 0.44);
+}
+
+body.pvp-mode .profile-search {
+  border-color: rgba(255, 68, 94, 0.42);
+}
+
+body.pvp-mode .profile-search:focus {
+  border-color: #ff526d;
+  box-shadow: 0 0 0 3px rgba(255, 68, 94, 0.1), 0 0 22px rgba(255, 68, 94, 0.12);
+}
+
+body.pvp-mode .profile-directory-player {
+  border-color: rgba(255, 68, 94, 0.22);
+  background: rgba(38, 10, 20, 0.62);
+}
+
+body.pvp-mode .profile-directory-player:hover,
+body.pvp-mode .profile-directory-player:focus-visible {
+  border-color: rgba(255, 68, 94, 0.58);
+  box-shadow: 0 0 20px rgba(255, 68, 94, 0.12);
+}
+
+body.pvp-mode .profile-directory-online-dot.is-online {
+  background: #ff445e;
+  box-shadow: 0 0 12px #ff445e;
+}
+
+body.pvp-mode .profile-server-art,
+body.pvp-mode .profile-server-art-pvp,
+body.pvp-mode .profile-server-art img,
+body.pvp-mode .profile-server-art-placeholder {
+  border-color: rgba(255, 68, 94, 0.44);
+}
+
+body.pvp-mode .profile-server-art-placeholder {
+  color: #ff7184;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 68, 94, 0.24), transparent 48%), linear-gradient(145deg, #180a13, #070a12);
+}
+
+body.pvp-mode .profile-directory-list {
+  scrollbar-color: rgba(255, 68, 94, 0.42) rgba(255, 255, 255, 0.04);
+}
+
+body.pvp-mode .profile-directory-player-info strong,
+body.pvp-mode .profile-directory-eyebrow,
+body.pvp-mode .profile-search-label {
+  color: #ffc0c9;
+}
+
+body.pvp-mode .profile-directory-player-info > span {
+  color: rgba(255, 210, 216, 0.76);
+}
+
+body.pvp-mode .site-dialog {
+  border-color: rgba(255, 68, 94, 0.55);
+  box-shadow: 0 0 48px rgba(255, 51, 82, 0.2);
+}
+
+body.pvp-mode .dialog-card h2,
+body.pvp-mode .profile-heading .profile-player-name {
+  color: #ffc0c9;
+}
+
+body.pvp-mode .dialog-close:hover,
+body.pvp-mode .dialog-close:focus-visible {
+  border-color: #ff526d;
+}
+
+body.pvp-mode .server-choice:not(.world-choice) {
+  border-color: rgba(255, 68, 94, 0.36);
+  background-color: rgba(45, 12, 21, 0.62);
+}
+
+body.pvp-mode .server-choice:not(.world-choice):hover,
+body.pvp-mode .server-choice:not(.world-choice):focus-visible {
+  border-color: #ff526d;
+  box-shadow: 0 0 22px rgba(255, 51, 82, 0.2);
+}
+
+body.pvp-mode .world-choice {
+  border-color: rgba(126, 201, 255, 0.7);
+  background: linear-gradient(110deg, rgba(10, 31, 49, 0.72), rgba(11, 30, 18, 0.36));
+}
+
+@keyframes profileArtFloat {
+  from { transform: translateY(3px) scale(0.98); }
+  to { transform: translateY(-4px) scale(1.04); }
+}
+
+@keyframes profileRowEnter {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pvpNewsGlow {
+  from { text-shadow: 0 0 12px rgba(255, 51, 82, 0.26); }
+  to { text-shadow: 0 0 24px rgba(255, 51, 82, 0.58); }
+}
+
+@media (max-width: 520px) {
+  .profile-server-artwork {
+    grid-template-columns: 1fr;
+  }
+}
+
 #news-menu .news-update {
   transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 }
