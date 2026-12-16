@@ -187,6 +187,7 @@ const profileDirectoryEl = document.getElementById('profile-directory-list');
 const profileSearchEl = document.getElementById('profile-search');
 const profileDirectoryCountEl = document.getElementById('profile-directory-count');
 const livePlayerNames = { islandsmp: new Set(), pvpisland: new Set() };
+const livePlayerIds = { islandsmp: new Set(), pvpisland: new Set() };
 const livePlayerDisplayNames = { islandsmp: new Map(), pvpisland: new Map() };
 const livePlayerListsComplete = { islandsmp: false, pvpisland: false };
 try {
@@ -195,7 +196,7 @@ try {
   // The shared tracker remains authoritative when browser storage is unavailable.
 }
 let lastSeenData = null;
-let activeProfilePlayerName = '';
+let activeProfilePlayer = null;
 let profileTimer = null;
 let lastSeenFetchPromise = null;
 
@@ -210,6 +211,21 @@ function getPlayerName(player) {
     ? player
     : player?.name_clean ?? player?.name_raw ?? player?.name ?? player?.username;
   return String(value ?? '').trim();
+}
+
+function getPlayerIdentity(player, name) {
+  const uuidCandidate = typeof player?.uuid === 'string'
+    ? player.uuid
+    : typeof player?.uuid?.id === 'string'
+      ? player.uuid.id
+      : typeof player?.uuid?.raw === 'string'
+        ? player.uuid.raw
+        : typeof player?.id === 'string'
+          ? player.id
+          : '';
+  return uuidCandidate.trim()
+    ? `uuid:${uuidCandidate.trim().toLowerCase()}`
+    : `name:${name.toLowerCase()}`;
 }
 
 function playerAvatarUrl(name) {
@@ -227,15 +243,17 @@ function useFallbackAvatar(image) {
 function renderPlayerList(listElement, players) {
   if (!listElement) return;
   listElement.innerHTML = players.length
-    ? players.map((name) => `<li><button type="button" class="online-player-profile" data-player-name="${escapeHTML(name)}"><img class="online-player-avatar" src="${escapeHTML(playerAvatarUrl(name))}" alt="" /><span class="online-player-name">${escapeHTML(name)}</span></button></li>`).join('')
+    ? players.map(({ id, name }) => `<li><button type="button" class="online-player-profile" data-player-id="${escapeHTML(id)}" data-player-name="${escapeHTML(name)}"><img class="online-player-avatar" src="${escapeHTML(playerAvatarUrl(name))}" alt="" /><span class="online-player-name">${escapeHTML(name)}</span></button></li>`).join('')
     : '<li class="empty-state">No players online</li>';
   listElement.querySelectorAll('.online-player-avatar').forEach(useFallbackAvatar);
 }
 
 function serverEntryStatus(record, server) {
   const liveServer = server === 'islandSMP' ? 'islandsmp' : 'pvpisland';
-  const liveNames = livePlayerNames[liveServer];
-  if (typeof record?.name === 'string' && liveNames.has(record.name.toLowerCase())) return 'Online now';
+  const isLive = record?.id
+    ? livePlayerIds[liveServer].has(record.id)
+    : typeof record?.name === 'string' && livePlayerNames[liveServer].has(record.name.toLowerCase());
+  if (isLive) return 'Online now';
   const entry = record?.[server];
   if (livePlayerListsComplete[liveServer] && entry?.online === true) {
     return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Unknown';
@@ -251,11 +269,14 @@ function recordIsOnline(record) {
 
 function renderProfileDirectory() {
   if (!profileDirectoryEl) return;
-  const records = Object.values(lastSeenData?.players ?? {}).filter((record) => record && typeof record.name === 'string');
-  for (const [server, names] of Object.entries(livePlayerDisplayNames)) {
-    for (const name of names.values()) {
-      if (!records.some((record) => record.name.toLowerCase() === name.toLowerCase())) {
+  const records = Object.entries(lastSeenData?.players ?? {})
+    .filter(([, record]) => record && typeof record.name === 'string')
+    .map(([id, record]) => ({ ...record, id }));
+  for (const [server, players] of Object.entries(livePlayerDisplayNames)) {
+    for (const [id, name] of players) {
+      if (!records.some((record) => record.id === id)) {
         records.push({
+          id,
           name,
           islandSMP: { online: server === 'islandsmp', lastSeen: null },
           pvpIsland: { online: server === 'pvpisland', lastSeen: null },
@@ -281,19 +302,20 @@ function renderProfileDirectory() {
       : `${matchingRecords.length} tracked player${matchingRecords.length === 1 ? '' : 's'}`;
   }
   profileDirectoryEl.innerHTML = matchingRecords.length
-    ? matchingRecords.map((record) => `<li class="profile-directory-item"><button type="button" class="profile-directory-player" data-player-name="${escapeHTML(record.name)}"><img class="online-player-avatar" src="${escapeHTML(playerAvatarUrl(record.name))}" alt="" /><span class="profile-directory-player-info"><strong>${escapeHTML(record.name)}</strong><span>IslandSMP · ${escapeHTML(serverEntryStatus(record, 'islandSMP'))}</span><span>PvPIsland · ${escapeHTML(serverEntryStatus(record, 'pvpIsland'))}</span></span><span class="profile-directory-online-dot${recordIsOnline(record) ? ' is-online' : ''}" aria-hidden="true"></span></button></li>`).join('')
+    ? matchingRecords.map((record) => `<li class="profile-directory-item"><button type="button" class="profile-directory-player" data-player-id="${escapeHTML(record.id)}" data-player-name="${escapeHTML(record.name)}"><img class="online-player-avatar" src="${escapeHTML(playerAvatarUrl(record.name))}" alt="" /><span class="profile-directory-player-info"><strong>${escapeHTML(record.name)}</strong><span>IslandSMP · ${escapeHTML(serverEntryStatus(record, 'islandSMP'))}</span><span>PvPIsland · ${escapeHTML(serverEntryStatus(record, 'pvpIsland'))}</span></span><span class="profile-directory-online-dot${recordIsOnline(record) ? ' is-online' : ''}" aria-hidden="true"></span></button></li>`).join('')
     : `<li class="empty-state">${query ? 'No players match your search.' : 'No tracked players yet. Players appear here after they join.'}</li>`;
   profileDirectoryEl.querySelectorAll('.online-player-avatar').forEach(useFallbackAvatar);
 }
 
 function setPlayerOnlineList(server, players, reportedCount, listElement, countElement) {
-  livePlayerNames[server] = new Set(players.map((name) => name.toLowerCase()));
-  livePlayerDisplayNames[server] = new Map(players.map((name) => [name.toLowerCase(), name]));
+  livePlayerNames[server] = new Set(players.map(({ name }) => name.toLowerCase()));
+  livePlayerIds[server] = new Set(players.map(({ id }) => id));
+  livePlayerDisplayNames[server] = new Map(players.map(({ id, name }) => [id, name]));
   livePlayerListsComplete[server] = reportedCount === 0 || players.length >= reportedCount;
   renderPlayerList(listElement, players);
   if (countElement) countElement.textContent = String(players.length);
   renderProfileDirectory();
-  if (activeProfilePlayerName) updatePlayerProfile(activeProfilePlayerName);
+  if (activeProfilePlayer) updatePlayerProfile(activeProfilePlayer);
 }
 
 function formatLastSeen(timestamp) {
@@ -305,27 +327,26 @@ function formatLastSeen(timestamp) {
   return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s ago`;
 }
 
-function findLastSeenEntry(server, playerName) {
-  const records = Object.values(lastSeenData?.players ?? {});
-  const matches = records.filter((record) => typeof record?.name === 'string'
+function findLastSeenEntry(server, playerId, playerName) {
+  const players = lastSeenData?.players ?? {};
+  const exactMatch = playerId ? players[playerId] : null;
+  if (exactMatch?.[server]) return exactMatch[server];
+
+  const matches = Object.values(players).filter((record) => typeof record?.name === 'string'
     && record.name.toLowerCase() === playerName.toLowerCase());
-  const liveServer = server === 'islandSMP' ? 'islandsmp' : 'pvpisland';
-  const isLive = livePlayerNames[liveServer].has(playerName.toLowerCase());
-  const preference = (record) => isLive
-    ? Number(record?.[server]?.online === true)
-    : Number(record?.[server]?.online === false);
-  matches.sort((a, b) => preference(b) - preference(a)
-    || Number(b?.[server]?.lastSeen ?? 0) - Number(a?.[server]?.lastSeen ?? 0));
-  return matches[0]?.[server];
+  return matches.length === 1 ? matches[0][server] : undefined;
 }
 
-function updatePlayerProfile(playerName) {
+function updatePlayerProfile(player) {
+  const { id: playerId, name: playerName } = player;
   document.getElementById('profile-player-name').textContent = playerName;
   const displayLastSeen = (server) => {
     const liveServer = server === 'islandSMP' ? 'islandsmp' : 'pvpisland';
-    const liveSet = livePlayerNames[liveServer];
-    if (liveSet.has(playerName.toLowerCase())) return 'Online now';
-    const entry = findLastSeenEntry(server, playerName);
+    const isLive = playerId
+      ? livePlayerIds[liveServer].has(playerId)
+      : livePlayerNames[liveServer].has(playerName.toLowerCase());
+    if (isLive) return 'Online now';
+    const entry = findLastSeenEntry(server, playerId, playerName);
     if (livePlayerListsComplete[liveServer] && entry?.online === true) {
       return Number.isFinite(entry.lastSeen) ? formatLastSeen(entry.lastSeen) : 'Unknown';
     }
@@ -342,7 +363,7 @@ function stopProfileTimer() {
     window.clearInterval(profileTimer);
     profileTimer = null;
   }
-  activeProfilePlayerName = '';
+  activeProfilePlayer = null;
 }
 
 profileDialog?.addEventListener('close', stopProfileTimer);
@@ -354,7 +375,7 @@ async function loadLastSeenData() {
     if (!response.ok) throw new Error(`Last-seen data request failed: ${response.status}`);
     lastSeenData = await response.json();
     renderProfileDirectory();
-    if (activeProfilePlayerName) updatePlayerProfile(activeProfilePlayerName);
+    if (activeProfilePlayer) updatePlayerProfile(activeProfilePlayer);
   })();
   try {
     await lastSeenFetchPromise;
@@ -363,10 +384,10 @@ async function loadLastSeenData() {
   }
 }
 
-function showPlayerProfile(playerName) {
+function showPlayerProfile(playerName, playerId = getPlayerIdentity(playerName, playerName)) {
   stopProfileTimer();
-  activeProfilePlayerName = playerName;
-  updatePlayerProfile(playerName);
+  activeProfilePlayer = { id: playerId, name: playerName };
+  updatePlayerProfile(activeProfilePlayer);
   const avatar = document.getElementById('profile-player-avatar');
   if (avatar) {
     avatar.alt = `${playerName}'s Minecraft head`;
@@ -379,9 +400,9 @@ function showPlayerProfile(playerName) {
     avatar.src = playerAvatarUrl(playerName);
   }
   openDialog(profileDialog);
-  const timerPlayerName = playerName;
+  const timerPlayer = activeProfilePlayer;
   profileTimer = window.setInterval(() => {
-    if (activeProfilePlayerName === timerPlayerName) updatePlayerProfile(timerPlayerName);
+    if (activeProfilePlayer === timerPlayer) updatePlayerProfile(timerPlayer);
   }, 1000);
   loadLastSeenData()
     .catch((error) => {
@@ -392,12 +413,12 @@ function showPlayerProfile(playerName) {
 [playerListEl, pvpPlayerListEl].forEach((listElement) => {
   listElement?.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-player-name]');
-    if (button) showPlayerProfile(button.dataset.playerName);
+    if (button) showPlayerProfile(button.dataset.playerName, button.dataset.playerId);
   });
 });
 profileDirectoryEl?.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-player-name]');
-  if (button) showPlayerProfile(button.dataset.playerName);
+  if (button) showPlayerProfile(button.dataset.playerName, button.dataset.playerId);
 });
 profileSearchEl?.addEventListener('input', renderProfileDirectory);
 
@@ -417,7 +438,10 @@ async function fetchServerStatus(server, host, elements) {
     if (elements.max) elements.max.textContent = String(data?.players?.max ?? 100);
     if (elements.switchCount) elements.switchCount.textContent = String(data?.players?.online ?? 0);
     const playerData = Array.isArray(data?.players?.list) ? data.players.list : [];
-    const players = playerData.map(getPlayerName).filter(Boolean);
+    const players = playerData.map((player) => {
+      const name = getPlayerName(player);
+      return name ? { id: getPlayerIdentity(player, name), name } : null;
+    }).filter(Boolean);
     setPlayerOnlineList(server, players, Number(data?.players?.online ?? 0), elements.list, elements.count);
   } catch {
     if (elements.online) elements.online.textContent = '?';

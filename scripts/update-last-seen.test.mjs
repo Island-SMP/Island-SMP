@@ -54,6 +54,27 @@ test('keeps Java and prefixed Bedrock usernames as distinct identities', () => {
   assert.equal(history.players['name:~alex'].name, '~Alex');
 });
 
+test('keeps UUID-backed players separate even when their display names match', () => {
+  const history = { players: {} };
+  updateHistory(history, [{
+    key: 'pvpIsland',
+    players: [
+      { id: 'uuid:player-a', name: 'Alex' },
+      { id: 'uuid:player-b', name: 'Alex' },
+    ],
+    canMarkMissingOffline: true,
+  }], 1000);
+
+  updateHistory(history, [{
+    key: 'pvpIsland',
+    players: [{ id: 'uuid:player-a', name: 'Alex' }],
+    canMarkMissingOffline: true,
+  }], 2000);
+
+  assert.equal(history.players['uuid:player-a'].pvpIsland.online, true);
+  assert.deepEqual(history.players['uuid:player-b'].pvpIsland, { online: false, lastSeen: 2000 });
+});
+
 test('does not mark players offline when the status API only returns a partial sample', () => {
   const history = {
     players: {
