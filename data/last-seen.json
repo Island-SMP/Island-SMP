@@ -7,8 +7,8 @@
         "lastSeen": 1797731720670
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797711744493
+        "online": false,
+        "lastSeen": 1797751442114
       }
     },
     "uuid:141d702a-7232-4136-9f6b-f228791cee32": {
@@ -29,8 +29,8 @@
         "lastSeen": 1797711744493
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797731720670
+        "online": false,
+        "lastSeen": 1797751442114
       }
     },
     "uuid:00000000-0000-0000-0009-01fbaad5c3fe": {
@@ -117,8 +117,8 @@
         "lastSeen": null
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797731720670
+        "online": false,
+        "lastSeen": 1797751442114
       }
     }
   }
