@@ -7,7 +7,7 @@
         "lastSeen": 1797789307488
       },
       "pvpIsland": {
-        "online": false,
+        "online": true,
         "lastSeen": 1797751442114
       }
     },
@@ -25,7 +25,7 @@
     "uuid:00000000-0000-0000-0009-01f5619afab9": {
       "name": ".The_Warden_Ed",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1797789307488
       },
       "pvpIsland": {
@@ -119,6 +119,17 @@
       "pvpIsland": {
         "online": false,
         "lastSeen": 1797751442114
+      }
+    },
+    "uuid:00000000-0000-0000-0009-01f768b14ce1": {
+      "name": ".LogozRockz",
+      "islandSMP": {
+        "online": false,
+        "lastSeen": null
+      },
+      "pvpIsland": {
+        "online": true,
+        "lastSeen": 1797800107235
       }
     }
   }
