@@ -146,8 +146,8 @@
     "uuid:00000000-0000-0000-0009-01fed257039c": {
       "name": ".Biran_Seraps",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1797976598488
+        "online": false,
+        "lastSeen": 1798013130022
       },
       "pvpIsland": {
         "online": false,
@@ -157,8 +157,8 @@
     "uuid:00000000-0000-0000-0009-01f9e6a64d54": {
       "name": ".SuperTommy6395",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1797976598488
+        "online": false,
+        "lastSeen": 1798013130022
       },
       "pvpIsland": {
         "online": false,
@@ -168,8 +168,8 @@
     "uuid:00000000-0000-0000-0009-01f32873b02a": {
       "name": ".Dreamtime629",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1797990951761
+        "online": false,
+        "lastSeen": 1798013130022
       },
       "pvpIsland": {
         "online": false,
