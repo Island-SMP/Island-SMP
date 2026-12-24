@@ -113,7 +113,7 @@
     "uuid:00000000-0000-0000-0009-01fef0289ec0": {
       "name": ".dinnerbone75705",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798059254106
       },
       "pvpIsland": {
