@@ -36,7 +36,7 @@
     "uuid:00000000-0000-0000-0009-01fbaad5c3fe": {
       "name": ".SOCCERMAN2487",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798095911354
       },
       "pvpIsland": {
