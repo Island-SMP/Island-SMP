@@ -124,8 +124,8 @@
     "uuid:00000000-0000-0000-0009-01f768b14ce1": {
       "name": ".LogozRockz",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1798059254106
+        "online": false,
+        "lastSeen": 1798180326912
       },
       "pvpIsland": {
         "online": false,
