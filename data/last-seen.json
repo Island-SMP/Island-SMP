@@ -113,8 +113,8 @@
     "uuid:00000000-0000-0000-0009-01fef0289ec0": {
       "name": ".dinnerbone75705",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1798059254106
+        "online": false,
+        "lastSeen": 1798158131787
       },
       "pvpIsland": {
         "online": false,
@@ -124,7 +124,7 @@
     "uuid:00000000-0000-0000-0009-01f768b14ce1": {
       "name": ".LogozRockz",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798059254106
       },
       "pvpIsland": {
