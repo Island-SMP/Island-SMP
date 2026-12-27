@@ -3,12 +3,12 @@
     "uuid:d987e2e6-2434-4755-8c44-31cd6cf9328f": {
       "name": "TheWardenEd",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1797789307488
+        "online": false,
+        "lastSeen": 1798339905939
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797830052962
+        "online": false,
+        "lastSeen": 1798339905939
       }
     },
     "uuid:141d702a-7232-4136-9f6b-f228791cee32": {
@@ -62,8 +62,8 @@
         "lastSeen": 1798255181245
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797643821341
+        "online": false,
+        "lastSeen": 1798339905939
       }
     },
     "uuid:00000000-0000-0000-0009-01fcf688ec4f": {
@@ -117,8 +117,8 @@
         "lastSeen": 1798158131787
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797751442114
+        "online": false,
+        "lastSeen": 1798339905939
       }
     },
     "uuid:00000000-0000-0000-0009-01f768b14ce1": {
