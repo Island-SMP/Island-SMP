@@ -14,7 +14,7 @@
     "uuid:141d702a-7232-4136-9f6b-f228791cee32": {
       "name": "dtraberthegoat",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798441660658
       },
       "pvpIsland": {
@@ -29,8 +29,8 @@
         "lastSeen": 1798095911354
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1797751442114
+        "online": false,
+        "lastSeen": 1798506962613
       }
     },
     "uuid:00000000-0000-0000-0009-01fbaad5c3fe": {
@@ -192,6 +192,17 @@
       "islandSMP": {
         "online": false,
         "lastSeen": 1798441660658
+      },
+      "pvpIsland": {
+        "online": false,
+        "lastSeen": null
+      }
+    },
+    "uuid:e1aae085-b0d7-47da-9b53-f909223048b3": {
+      "name": "MuddinBoo",
+      "islandSMP": {
+        "online": true,
+        "lastSeen": 1798506962613
       },
       "pvpIsland": {
         "online": false,
