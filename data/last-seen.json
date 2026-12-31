@@ -7,7 +7,7 @@
         "lastSeen": 1798671157140
       },
       "pvpIsland": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798532616418
       }
     },
@@ -168,7 +168,7 @@
     "uuid:00000000-0000-0000-0009-01f32873b02a": {
       "name": ".Dreamtime629",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798095911354
       },
       "pvpIsland": {
