@@ -525,8 +525,6 @@ const mediaShortsGrid = document.getElementById('media-shorts-grid');
 const mediaChannelList = document.getElementById('media-channel-list');
 const mediaTotalViews = document.getElementById('media-total-views');
 const mediaStatsStatus = document.getElementById('media-stats-status');
-const youtubeApiKey = document.querySelector('meta[name="youtube-api-key"]')?.content.trim();
-const mediaRefreshInterval = 5 * 60 * 1000;
 const mediaVideos = [
   { id: 'sockUWocWgg', type: 'video' },
   { id: 'EZkIn8p4dfw', type: 'video' },
@@ -542,7 +540,6 @@ const mediaChannels = [
   { handle: '@LogozRockz' },
   { handle: '@IslandSMPMC' },
 ];
-let mediaRefreshInProgress = false;
 
 function formatMediaCount(value) {
   return Number.isFinite(value) ? new Intl.NumberFormat('en-US').format(value) : '—';
@@ -557,14 +554,18 @@ function animateMediaValue(element) {
   });
 }
 
-function renderMediaVideos(videos) {
+function renderMediaVideos(videos, hasSnapshot = false) {
   const renderCard = ({ id, title, viewCount }) => {
     const card = document.createElement('a');
-    card.className = 'media-card';
-    card.href = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+    const displayTitle = typeof title === 'string' && title.trim() ? title : 'Title updating';
+    const type = mediaVideos.find((video) => video.id === id)?.type;
+    card.className = `media-card${type === 'short' ? ' media-card-short' : ''}`;
+    card.href = type === 'short'
+      ? `https://www.youtube.com/shorts/${encodeURIComponent(id)}`
+      : `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
     card.target = '_blank';
     card.rel = 'noopener noreferrer';
-    card.setAttribute('aria-label', `${title}, ${formatMediaCount(viewCount)} views (opens YouTube in a new tab)`);
+    card.setAttribute('aria-label', `${displayTitle}, ${formatMediaCount(viewCount)} views (opens YouTube in a new tab)`);
 
     const thumbnailWrap = document.createElement('span');
     thumbnailWrap.className = 'media-thumbnail-wrap';
@@ -583,10 +584,12 @@ function renderMediaVideos(videos) {
     info.className = 'media-card-info';
     const cardTitle = document.createElement('span');
     cardTitle.className = 'media-card-title';
-    cardTitle.textContent = title;
+    cardTitle.textContent = displayTitle;
     const views = document.createElement('span');
     views.className = `media-card-views${Number.isFinite(viewCount) ? ' media-value-updated' : ''}`;
-    views.textContent = `${formatMediaCount(viewCount)} views`;
+    views.textContent = Number.isFinite(viewCount)
+      ? `${formatMediaCount(viewCount)} views`
+      : hasSnapshot ? 'Views unavailable' : 'Views updating';
     info.append(cardTitle, views);
     card.append(thumbnailWrap, info);
     return card;
@@ -595,17 +598,17 @@ function renderMediaVideos(videos) {
   const sortedVideos = videos.slice().sort((a, b) => {
     if (!Number.isFinite(a.viewCount)) return Number.isFinite(b.viewCount) ? 1 : 0;
     if (!Number.isFinite(b.viewCount)) return -1;
-    return a.viewCount - b.viewCount;
+    return b.viewCount - a.viewCount;
   });
   if (mediaVideoGrid) {
-    mediaVideoGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'video').map(renderCard));
+    mediaVideoGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'video').slice(0, 3).map(renderCard));
   }
   if (mediaShortsGrid) {
-    mediaShortsGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'short').map(renderCard));
+    mediaShortsGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'short').slice(0, 3).map(renderCard));
   }
 }
 
-function renderMediaChannels(channels) {
+function renderMediaChannels(channels, hasSnapshot = false) {
   if (!mediaChannelList) return;
   const sortedChannels = channels.slice().sort((a, b) => {
     if (!Number.isFinite(a.subscriberCount)) return Number.isFinite(b.subscriberCount) ? 1 : 0;
@@ -633,7 +636,7 @@ function renderMediaChannels(channels) {
     subscribers.className = `media-channel-subs${Number.isFinite(channel.subscriberCount) ? ' media-value-updated' : ''}`;
     subscribers.textContent = Number.isFinite(channel.subscriberCount)
       ? `${formatMediaCount(channel.subscriberCount)} subscribers`
-      : 'Subscriber count unavailable';
+      : hasSnapshot ? 'Not public' : 'Updating';
     info.append(name, handle);
     link.append(rank, info, subscribers);
     item.append(link);
@@ -641,71 +644,44 @@ function renderMediaChannels(channels) {
   }));
 }
 
-async function fetchYoutubeResource(resource, parameters) {
-  const query = new URLSearchParams({ ...parameters, key: youtubeApiKey });
-  const response = await fetch(`https://www.googleapis.com/youtube/v3/${resource}?${query}`);
-  const result = await response.json();
-  if (!response.ok) {
-    throw new Error(result.error?.message || `YouTube API returned ${response.status}`);
-  }
-  return result;
-}
-
-async function refreshMediaStats() {
-  if (!mediaStatsStatus || !mediaTotalViews || mediaRefreshInProgress) return;
-  if (!youtubeApiKey) {
-    mediaStatsStatus.textContent = 'Live counts require a YouTube Data API key configured in this page.';
-    renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'IslandSMP on YouTube', viewCount: NaN })));
+async function loadMediaStats() {
+  if (!mediaStatsStatus || !mediaTotalViews) return;
+  try {
+    const response = await fetch('data/youtube-media.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Stats file returned ${response.status}`);
+    const result = await response.json();
+    const videoById = new Map((Array.isArray(result.videos) ? result.videos : []).map((video) => [video.id, video]));
+    const videos = mediaVideos.map((video) => ({
+      ...video,
+      ...videoById.get(video.id),
+      id: video.id,
+      type: video.type,
+    }));
+    const channelByHandle = new Map((Array.isArray(result.channels) ? result.channels : []).map((channel) => [channel.handle, channel]));
+    const channels = mediaChannels.map((channel) => ({ ...channel, ...channelByHandle.get(channel.handle) }));
+    const totalViews = videos.reduce((total, video) => total + (Number.isFinite(video.viewCount) ? video.viewCount : 0), 0);
+    const availableCount = videos.filter((video) => Number.isFinite(video.viewCount)).length;
+    const hasSnapshot = Boolean(result.fetchedAt);
+    renderMediaVideos(videos, hasSnapshot);
+    renderMediaChannels(channels, hasSnapshot);
+    mediaTotalViews.textContent = availableCount ? formatMediaCount(totalViews) : '—';
+    animateMediaValue(mediaTotalViews);
+    if (result.fetchedAt && availableCount) {
+      const updated = new Date(result.fetchedAt);
+      if (Number.isNaN(updated.getTime())) throw new Error('Stats file has an invalid update time');
+      const formatted = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(updated);
+      mediaStatsStatus.textContent = `Updated ${formatted} · stats refresh hourly`;
+    } else {
+      mediaStatsStatus.textContent = 'Add the YOUTUBE_API_KEY Actions secret, then run “Update YouTube media stats.”';
+    }
+  } catch (error) {
+    renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'Title updating', viewCount: NaN })));
     renderMediaChannels(mediaChannels);
     mediaTotalViews.textContent = '—';
-    return;
-  }
-
-  mediaRefreshInProgress = true;
-  mediaStatsStatus.textContent = 'Refreshing views and subscriber counts…';
-  try {
-    const [videoResult, ...channelResults] = await Promise.all([
-      fetchYoutubeResource('videos', { part: 'snippet,statistics', id: mediaVideos.map(({ id }) => id).join(',') }),
-      ...mediaChannels.map(({ handle }) => fetchYoutubeResource('channels', { part: 'snippet,statistics', forHandle: handle })),
-    ]);
-    const videoById = new Map((videoResult.items ?? []).map((item) => [item.id, item]));
-    const videos = mediaVideos.map((video) => {
-      const item = videoById.get(video.id);
-      return {
-        ...video,
-        title: item?.snippet?.title || 'IslandSMP on YouTube',
-        viewCount: item?.statistics?.viewCount ? Number(item.statistics.viewCount) : NaN,
-      };
-    });
-    const channels = mediaChannels.map((channel, index) => {
-      const item = channelResults[index]?.items?.[0];
-      return {
-        ...channel,
-        title: item?.snippet?.title || channel.handle,
-        subscriberCount: item?.statistics?.subscriberCount
-          ? Number(item.statistics.subscriberCount)
-          : NaN,
-      };
-    });
-    const totalViews = videos.reduce((total, video) => total + (Number.isFinite(video.viewCount) ? video.viewCount : 0), 0);
-    renderMediaVideos(videos);
-    renderMediaChannels(channels);
-    mediaTotalViews.textContent = formatMediaCount(totalViews);
-    animateMediaValue(mediaTotalViews);
-    const availableVideoCount = videos.filter((video) => Number.isFinite(video.viewCount)).length;
-    const updateTime = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date());
-    const availability = availableVideoCount === mediaVideos.length
-      ? ''
-      : ` · ${availableVideoCount} of ${mediaVideos.length} videos available`;
-    mediaStatsStatus.textContent = `Updated ${updateTime}${availability} · refreshes every 5 minutes`;
-  } catch (error) {
-    mediaStatsStatus.textContent = `YouTube stats couldn't be refreshed: ${error.message}`;
-  } finally {
-    mediaRefreshInProgress = false;
+    mediaStatsStatus.textContent = `YouTube stats are temporarily unavailable: ${error.message}`;
   }
 }
 
-renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'IslandSMP on YouTube', viewCount: NaN })));
+renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'Title updating', viewCount: NaN })));
 renderMediaChannels(mediaChannels);
-refreshMediaStats();
-window.setInterval(refreshMediaStats, mediaRefreshInterval);
+loadMediaStats();

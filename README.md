@@ -26,6 +26,6 @@ The Profiles tab lists tracked players with online players first and a name sear
 
 ## YouTube media statistics
 
-The Media tab lists the configured videos and shorts by ascending view count and creator channels by descending subscriber count. Combined video and Shorts views are shown above the lists; statistics refresh every five minutes through the YouTube Data API v3.
+The Media tab shows the three highest-view videos and Shorts, with links to browse the full channel lists. Combined views appear above the cards, and creator channels are ordered by subscriber count. A GitHub Actions workflow updates the displayed statistics hourly using the YouTube Data API v3.
 
-To enable live statistics, create a YouTube Data API v3 key in Google Cloud, restrict it to the deployed website's HTTP referrers and the YouTube Data API v3, then set the `youtube-api-key` meta tag's `content` value in `index.html`. This browser-side key is visible to visitors, so referrer and API restrictions are required. If the key is not configured or a channel hides its subscriber count, the Media tab shows an unavailable state rather than made-up numbers.
+To enable statistics, create a YouTube Data API v3 key in Google Cloud and add it as the repository Actions secret `YOUTUBE_API_KEY` (Settings → Secrets and variables → Actions). The key stays in GitHub Actions and is not shipped to site visitors. Run the “Update YouTube media stats” workflow manually after adding the secret; it also runs hourly. If a channel hides its subscriber count, the site displays it as unavailable.
