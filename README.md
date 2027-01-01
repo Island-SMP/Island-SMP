@@ -26,6 +26,4 @@ The Profiles tab lists tracked players with online players first and a name sear
 
 ## YouTube media statistics
 
-The Media tab shows the three highest-view videos and Shorts, with links to browse the full channel lists. Combined views appear above the cards, and creator channels are ordered by subscriber count. A GitHub Actions workflow updates the displayed statistics hourly using the YouTube Data API v3.
-
-To enable statistics, create a YouTube Data API v3 key in Google Cloud and add it as the repository Actions secret `YOUTUBE_API_KEY` (Settings → Secrets and variables → Actions). The key stays in GitHub Actions and is not shipped to site visitors. Run the “Update YouTube media stats” workflow manually after adding the secret; it also runs hourly. If a channel hides its subscriber count, the site displays it as unavailable.
+The Media tab embeds Livecounts view widgets for the configured YouTube videos and Shorts, plus subscriber widgets for the supplied channel IDs. The widgets are third-party iframes: their counts are cross-origin and cannot be read by the site to sort videos, calculate aggregate views, or retrieve channel total views. The browser only extracts each 11-character video ID from the configured YouTube URL before creating its counter iframe.

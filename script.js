@@ -520,168 +520,101 @@ if (canvas && context) {
   });
 }
 
-const mediaVideoGrid = document.getElementById('media-video-grid');
-const mediaShortsGrid = document.getElementById('media-shorts-grid');
-const mediaChannelList = document.getElementById('media-channel-list');
-const mediaTotalViews = document.getElementById('media-total-views');
-const mediaStatsStatus = document.getElementById('media-stats-status');
-const mediaVideos = [
-  { id: 'sockUWocWgg', type: 'video' },
-  { id: 'EZkIn8p4dfw', type: 'video' },
-  { id: '4ZUzLFe8w4o', type: 'video' },
-  { id: 'Iw9TmVkCTwo', type: 'short' },
-  { id: 'Hew2_rU1Ecg', type: 'short' },
-  { id: '6_DXC8wth5Q', type: 'short' },
-  { id: 'uPfzhgsQxYo', type: 'short' },
-  { id: '-10Jbr0btYo', type: 'short' },
+const mediaVideoUrls = [
+  'https://www.youtube.com/shorts/Hew2_rU1Ecg',
+  'https://www.youtube.com/shorts/6_DXC8wth5Q',
+  'https://www.youtube.com/shorts/uPfzhgsQxYo',
+  'https://www.youtube.com/shorts/-10Jbr0btYo',
+  'https://www.youtube.com/shorts/Iw9TmVkCTwo',
+  'https://www.youtube.com/watch?v=4ZUzLFe8w4o',
+  'https://www.youtube.com/watch?v=EZkIn8p4dfw',
 ];
-const mediaChannels = [
-  { handle: '@TheWardenEd' },
-  { handle: '@LogozRockz' },
-  { handle: '@IslandSMPMC' },
+const mediaChannelCounters = [
+  { name: 'TheWardenEd', id: 'UCEbzGFo3IH0nyCECBJjNJug' },
+  { name: 'LogozRockz', id: 'UCbGSahRV4jloGlBXxgPsgLw' },
+  { name: 'IslandSMPMC', id: 'UCzDZlCufFi3nN7VcDzoCxzA' },
 ];
 
-function formatMediaCount(value) {
-  return Number.isFinite(value) ? new Intl.NumberFormat('en-US').format(value) : '—';
-}
-
-function animateMediaValue(element) {
-  if (!element) return;
-  element.classList.remove('media-value-updated');
-  window.requestAnimationFrame(() => {
-    element.classList.add('media-value-updated');
-    window.setTimeout(() => element.classList.remove('media-value-updated'), 750);
-  });
-}
-
-function renderMediaVideos(videos, hasSnapshot = false) {
-  const renderCard = ({ id, title, viewCount }) => {
-    const card = document.createElement('a');
-    const displayTitle = typeof title === 'string' && title.trim() ? title : 'Title updating';
-    const type = mediaVideos.find((video) => video.id === id)?.type;
-    card.className = `media-card${type === 'short' ? ' media-card-short' : ''}`;
-    card.href = type === 'short'
-      ? `https://www.youtube.com/shorts/${encodeURIComponent(id)}`
-      : `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-    card.target = '_blank';
-    card.rel = 'noopener noreferrer';
-    card.setAttribute('aria-label', `${displayTitle}, ${formatMediaCount(viewCount)} views (opens YouTube in a new tab)`);
-
-    const thumbnailWrap = document.createElement('span');
-    thumbnailWrap.className = 'media-thumbnail-wrap';
-    const thumbnail = document.createElement('img');
-    thumbnail.className = 'media-thumbnail';
-    thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
-    thumbnail.alt = '';
-    thumbnail.loading = 'lazy';
-    const playIcon = document.createElement('span');
-    playIcon.className = 'media-play-icon';
-    playIcon.setAttribute('aria-hidden', 'true');
-    playIcon.textContent = '▶';
-    thumbnailWrap.append(thumbnail, playIcon);
-
-    const info = document.createElement('span');
-    info.className = 'media-card-info';
-    const cardTitle = document.createElement('span');
-    cardTitle.className = 'media-card-title';
-    cardTitle.textContent = displayTitle;
-    const views = document.createElement('span');
-    views.className = `media-card-views${Number.isFinite(viewCount) ? ' media-value-updated' : ''}`;
-    views.textContent = Number.isFinite(viewCount)
-      ? `${formatMediaCount(viewCount)} views`
-      : hasSnapshot ? 'Views unavailable' : 'Views updating';
-    info.append(cardTitle, views);
-    card.append(thumbnailWrap, info);
-    return card;
-  };
-
-  const sortedVideos = videos.slice().sort((a, b) => {
-    if (!Number.isFinite(a.viewCount)) return Number.isFinite(b.viewCount) ? 1 : 0;
-    if (!Number.isFinite(b.viewCount)) return -1;
-    return b.viewCount - a.viewCount;
-  });
-  if (mediaVideoGrid) {
-    mediaVideoGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'video').slice(0, 3).map(renderCard));
-  }
-  if (mediaShortsGrid) {
-    mediaShortsGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'short').slice(0, 3).map(renderCard));
+function extractYoutubeVideoId(url) {
+  try {
+    const parsedUrl = new URL(url);
+    if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'].includes(parsedUrl.hostname)) return null;
+    const id = parsedUrl.hostname === 'youtu.be'
+      ? parsedUrl.pathname.split('/').filter(Boolean)[0]
+      : parsedUrl.pathname.startsWith('/shorts/')
+        ? parsedUrl.pathname.split('/')[2]
+        : parsedUrl.searchParams.get('v');
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
   }
 }
 
-function renderMediaChannels(channels, hasSnapshot = false) {
-  if (!mediaChannelList) return;
-  const sortedChannels = channels.slice().sort((a, b) => {
-    if (!Number.isFinite(a.subscriberCount)) return Number.isFinite(b.subscriberCount) ? 1 : 0;
-    if (!Number.isFinite(b.subscriberCount)) return -1;
-    return b.subscriberCount - a.subscriberCount;
-  });
-  mediaChannelList.replaceChildren(...sortedChannels.map((channel, index) => {
-    const item = document.createElement('li');
+function createLivecountsFrame(source, title) {
+  const frame = document.createElement('iframe');
+  frame.className = 'media-livecounts-frame';
+  frame.src = source;
+  frame.title = title;
+  frame.width = '300';
+  frame.height = '80';
+  frame.loading = 'lazy';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.setAttribute('aria-label', title);
+  return frame;
+}
+
+const mediaVideoItems = mediaVideoUrls
+  .map((url) => {
+    const id = extractYoutubeVideoId(url);
+    if (!id) return null;
+    return {
+      id,
+      url,
+      type: url.includes('/shorts/') ? 'short' : 'video',
+    };
+  })
+  .filter(Boolean);
+
+function renderLivecountCards(containerId, items) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const cards = items.map((item, index) => {
+    const card = document.createElement('article');
+    card.className = 'media-card media-livecounts-card';
+
     const link = document.createElement('a');
-    link.className = 'media-channel';
-    link.href = `https://www.youtube.com/${channel.handle}`;
+    link.className = 'media-card-link';
+    link.href = item.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    link.textContent = `${item.type === 'short' ? 'YouTube Short' : 'YouTube video'} · ${item.id}`;
 
-    const rank = document.createElement('span');
-    rank.className = 'media-channel-rank';
-    rank.textContent = `#${index + 1}`;
-    const info = document.createElement('span');
-    info.className = 'media-channel-info';
-    const name = document.createElement('strong');
-    name.textContent = channel.title || channel.handle;
-    const handle = document.createElement('span');
-    handle.textContent = channel.handle;
-    const subscribers = document.createElement('span');
-    subscribers.className = `media-channel-subs${Number.isFinite(channel.subscriberCount) ? ' media-value-updated' : ''}`;
-    subscribers.textContent = Number.isFinite(channel.subscriberCount)
-      ? `${formatMediaCount(channel.subscriberCount)} subscribers`
-      : hasSnapshot ? 'Not public' : 'Updating';
-    info.append(name, handle);
-    link.append(rank, info, subscribers);
-    item.append(link);
-    return item;
+    const frame = createLivecountsFrame(
+      `https://livecounts.io/youtube-live-view-counter/${encodeURIComponent(item.id)}`,
+      `${item.type === 'short' ? 'YouTube Short' : 'YouTube video'} ${index + 1} live view counter`,
+    );
+    card.append(link, frame);
+    return card;
+  });
+  container.replaceChildren(...cards);
+}
+
+renderLivecountCards('media-video-grid', mediaVideoItems.filter(({ type }) => type === 'video'));
+renderLivecountCards('media-shorts-grid', mediaVideoItems.filter(({ type }) => type === 'short'));
+
+const mediaChannelList = document.getElementById('media-channel-list');
+if (mediaChannelList) {
+  mediaChannelList.replaceChildren(...mediaChannelCounters.map((channel, index) => {
+    const card = document.createElement('article');
+    card.className = 'media-channel media-channel-livecounts';
+    const name = document.createElement('h4');
+    name.className = 'media-channel-name';
+    name.textContent = channel.name || `Channel ${index + 1}`;
+    const frame = createLivecountsFrame(
+      `https://livecounts.io/youtube-live-subscriber-counter/${encodeURIComponent(channel.id)}`,
+      `${name.textContent} live subscriber counter`,
+    );
+    card.append(name, frame);
+    return card;
   }));
 }
-
-async function loadMediaStats() {
-  if (!mediaStatsStatus || !mediaTotalViews) return;
-  try {
-    const response = await fetch('data/youtube-media.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Stats file returned ${response.status}`);
-    const result = await response.json();
-    const videoById = new Map((Array.isArray(result.videos) ? result.videos : []).map((video) => [video.id, video]));
-    const videos = mediaVideos.map((video) => ({
-      ...video,
-      ...videoById.get(video.id),
-      id: video.id,
-      type: video.type,
-    }));
-    const channelByHandle = new Map((Array.isArray(result.channels) ? result.channels : []).map((channel) => [channel.handle, channel]));
-    const channels = mediaChannels.map((channel) => ({ ...channel, ...channelByHandle.get(channel.handle) }));
-    const totalViews = videos.reduce((total, video) => total + (Number.isFinite(video.viewCount) ? video.viewCount : 0), 0);
-    const availableCount = videos.filter((video) => Number.isFinite(video.viewCount)).length;
-    const hasSnapshot = Boolean(result.fetchedAt);
-    renderMediaVideos(videos, hasSnapshot);
-    renderMediaChannels(channels, hasSnapshot);
-    mediaTotalViews.textContent = availableCount ? formatMediaCount(totalViews) : '—';
-    animateMediaValue(mediaTotalViews);
-    if (result.fetchedAt && availableCount) {
-      const updated = new Date(result.fetchedAt);
-      if (Number.isNaN(updated.getTime())) throw new Error('Stats file has an invalid update time');
-      const formatted = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(updated);
-      mediaStatsStatus.textContent = `Updated ${formatted} · stats refresh hourly`;
-    } else {
-      mediaStatsStatus.textContent = 'Add the YOUTUBE_API_KEY Actions secret, then run “Update YouTube media stats.”';
-    }
-  } catch (error) {
-    renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'Title updating', viewCount: NaN })));
-    renderMediaChannels(mediaChannels);
-    mediaTotalViews.textContent = '—';
-    mediaStatsStatus.textContent = `YouTube stats are temporarily unavailable: ${error.message}`;
-  }
-}
-
-renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'Title updating', viewCount: NaN })));
-renderMediaChannels(mediaChannels);
-loadMediaStats();
