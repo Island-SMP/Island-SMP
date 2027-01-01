@@ -521,13 +521,13 @@ if (canvas && context) {
 }
 
 const mediaVideoUrls = [
-  'https://www.youtube.com/shorts/Hew2_rU1Ecg',
-  'https://www.youtube.com/shorts/6_DXC8wth5Q',
-  'https://www.youtube.com/shorts/uPfzhgsQxYo',
-  'https://www.youtube.com/shorts/-10Jbr0btYo',
-  'https://www.youtube.com/shorts/Iw9TmVkCTwo',
-  'https://www.youtube.com/watch?v=4ZUzLFe8w4o',
-  'https://www.youtube.com/watch?v=EZkIn8p4dfw',
+  { url: 'https://www.youtube.com/shorts/Hew2_rU1Ecg', title: 'The Best Minecraft Survival Server Bedrock and Java' },
+  { url: 'https://www.youtube.com/shorts/6_DXC8wth5Q', title: 'IslandSMP Best Survival Server Join Today!' },
+  { url: 'https://www.youtube.com/shorts/uPfzhgsQxYo', title: 'Minecraft IslandSMP Best 24/7 Economy Minecraft Server!' },
+  { url: 'https://www.youtube.com/shorts/-10Jbr0btYo', title: 'IslandSMP Minecraft Server 24/7 SMP' },
+  { url: 'https://www.youtube.com/shorts/Iw9TmVkCTwo', title: 'Join our new Minecraft server' },
+  { url: 'https://www.youtube.com/watch?v=4ZUzLFe8w4o', title: 'Getting Started on IslandSMP!' },
+  { url: 'https://www.youtube.com/watch?v=EZkIn8p4dfw', title: 'Tour of our Minecraft server' },
 ];
 const mediaChannelCounters = [
   { name: 'TheWardenEd', id: 'UCEbzGFo3IH0nyCECBJjNJug' },
@@ -555,21 +555,24 @@ function createLivecountsFrame(source, title) {
   frame.className = 'media-livecounts-frame';
   frame.src = source;
   frame.title = title;
-  frame.width = '300';
-  frame.height = '80';
+  frame.width = '100%';
+  frame.height = '80px';
   frame.loading = 'lazy';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.setAttribute('scrolling', 'no');
+  frame.setAttribute('style', 'border: 0; overflow: hidden;');
   frame.setAttribute('aria-label', title);
   return frame;
 }
 
 const mediaVideoItems = mediaVideoUrls
-  .map((url) => {
+  .map(({ url, title }) => {
     const id = extractYoutubeVideoId(url);
     if (!id) return null;
     return {
       id,
       url,
+      title,
       type: url.includes('/shorts/') ? 'short' : 'video',
     };
   })
@@ -578,7 +581,10 @@ const mediaVideoItems = mediaVideoUrls
 function renderLivecountCards(containerId, items) {
   const container = document.getElementById(containerId);
   if (!container) return;
-  const cards = items.map((item, index) => {
+  const cards = items
+    .slice()
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .map((item, index) => {
     const card = document.createElement('article');
     card.className = 'media-card media-livecounts-card';
 
@@ -587,13 +593,26 @@ function renderLivecountCards(containerId, items) {
     link.href = item.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = `${item.type === 'short' ? 'YouTube Short' : 'YouTube video'} · ${item.id}`;
+    link.textContent = item.title;
+
+    const thumbnailLink = document.createElement('a');
+    thumbnailLink.className = 'media-thumbnail-link';
+    thumbnailLink.href = item.url;
+    thumbnailLink.target = '_blank';
+    thumbnailLink.rel = 'noopener noreferrer';
+    thumbnailLink.setAttribute('aria-label', `Watch ${item.title} on YouTube`);
+    const thumbnail = document.createElement('img');
+    thumbnail.className = 'media-thumbnail';
+    thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/hqdefault.jpg`;
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    thumbnailLink.append(thumbnail);
 
     const frame = createLivecountsFrame(
       `https://livecounts.io/youtube-live-view-counter/${encodeURIComponent(item.id)}`,
-      `${item.type === 'short' ? 'YouTube Short' : 'YouTube video'} ${index + 1} live view counter`,
+      `${item.title} live view counter`,
     );
-    card.append(link, frame);
+    card.append(thumbnailLink, link, frame);
     return card;
   });
   container.replaceChildren(...cards);
@@ -604,12 +623,12 @@ renderLivecountCards('media-shorts-grid', mediaVideoItems.filter(({ type }) => t
 
 const mediaChannelList = document.getElementById('media-channel-list');
 if (mediaChannelList) {
-  mediaChannelList.replaceChildren(...mediaChannelCounters.map((channel, index) => {
+  mediaChannelList.replaceChildren(...mediaChannelCounters.map((channel) => {
     const card = document.createElement('article');
     card.className = 'media-channel media-channel-livecounts';
     const name = document.createElement('h4');
     name.className = 'media-channel-name';
-    name.textContent = channel.name || `Channel ${index + 1}`;
+    name.textContent = channel.name;
     const frame = createLivecountsFrame(
       `https://livecounts.io/youtube-live-subscriber-counter/${encodeURIComponent(channel.id)}`,
       `${name.textContent} live subscriber counter`,
