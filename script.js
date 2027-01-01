@@ -521,6 +521,7 @@ if (canvas && context) {
 }
 
 const mediaVideoUrls = [
+  { url: 'https://www.youtube.com/watch?v=sockUWocWgg', title: 'IslandSMP Featured Video' },
   { url: 'https://www.youtube.com/shorts/Hew2_rU1Ecg', title: 'The Best Minecraft Survival Server Bedrock and Java' },
   { url: 'https://www.youtube.com/shorts/6_DXC8wth5Q', title: 'IslandSMP Best Survival Server Join Today!' },
   { url: 'https://www.youtube.com/shorts/uPfzhgsQxYo', title: 'Minecraft IslandSMP Best 24/7 Economy Minecraft Server!' },
@@ -550,10 +551,10 @@ function extractYoutubeVideoId(url) {
   }
 }
 
-function createLivecountsFrame(source, title) {
+function createTubeScopeFrame(id, title) {
   const frame = document.createElement('iframe');
   frame.className = 'media-livecounts-frame';
-  frame.src = source;
+  frame.src = `https://tube-scope.com/${encodeURIComponent(id)}`;
   frame.title = title;
   frame.width = '100%';
   frame.height = '80px';
@@ -608,10 +609,7 @@ function renderLivecountCards(containerId, items) {
     thumbnail.loading = 'lazy';
     thumbnailLink.append(thumbnail);
 
-    const frame = createLivecountsFrame(
-      `https://livecounts.io/youtube-live-view-counter/${encodeURIComponent(item.id)}`,
-      `${item.title} live view counter`,
-    );
+    const frame = createTubeScopeFrame(item.id, `${item.title} live view counter`);
     card.append(thumbnailLink, link, frame);
     return card;
   });
@@ -623,17 +621,33 @@ renderLivecountCards('media-shorts-grid', mediaVideoItems.filter(({ type }) => t
 
 const mediaChannelList = document.getElementById('media-channel-list');
 if (mediaChannelList) {
-  mediaChannelList.replaceChildren(...mediaChannelCounters.map((channel) => {
+  const sortedChannels = mediaChannelCounters.slice().sort((a, b) => a.name.localeCompare(b.name));
+  mediaChannelList.replaceChildren(...sortedChannels.map((channel) => {
     const card = document.createElement('article');
     card.className = 'media-channel media-channel-livecounts';
+    const avatar = document.createElement('img');
+    avatar.className = 'media-channel-avatar';
+    avatar.src = `https://unavatar.io/youtube/${encodeURIComponent(channel.id)}`;
+    avatar.alt = `${channel.name} channel thumbnail`;
+    avatar.loading = 'lazy';
+    avatar.addEventListener('error', () => {
+      const fallback = document.createElement('span');
+      fallback.className = 'media-channel-avatar-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      fallback.textContent = channel.name.slice(0, 1).toUpperCase();
+      avatar.replaceWith(fallback);
+    }, { once: true });
     const name = document.createElement('h4');
     name.className = 'media-channel-name';
     name.textContent = channel.name;
-    const frame = createLivecountsFrame(
-      `https://livecounts.io/youtube-live-subscriber-counter/${encodeURIComponent(channel.id)}`,
-      `${name.textContent} live subscriber counter`,
-    );
-    card.append(name, frame);
+    const link = document.createElement('a');
+    link.className = 'media-channel-link';
+    link.href = `https://www.youtube.com/channel/${encodeURIComponent(channel.id)}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.append(avatar, name);
+    const frame = createTubeScopeFrame(channel.id, `${name.textContent} live subscriber counter`);
+    card.append(link, frame);
     return card;
   }));
 }
