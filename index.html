@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="IslandSMP is a friendly Minecraft survival server. Join playislandsmp.net today!" />
-    <meta name="youtube-api-key" content="" />
     <title>IslandSMP</title>
     <link rel="icon" type="image/png" sizes="192x194" href="/IMG_001.png?v=2" />
     <link rel="shortcut icon" type="image/png" href="/IMG_001.png?v=2" />
@@ -13,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Relative URLs resolve correctly beneath the GitHub Pages /Island-SMP/ project path. -->
-    <link rel="stylesheet" href="styles.css?v=13" />
+    <link rel="stylesheet" href="styles.css?v=17" />
     <style>
       .news-update { margin-top: 18px; padding: 18px; border: 1px solid rgba(140,255,126,.24); border-radius: 16px; background: rgba(7,18,20,.55); }
       .news-update-latest { border-color: rgba(140,255,126,.52); box-shadow: 0 0 22px rgba(140,255,126,.1); }
@@ -104,22 +103,30 @@
             <h2>Media</h2>
             <p>Videos, shorts, and creator stats from the IslandSMP community.</p>
           </div>
-          <section class="media-total-card" aria-live="polite">
-            <span class="media-stat-label">Total views across featured videos and shorts</span>
-            <strong id="media-total-views">Loading…</strong>
-            <span id="media-stats-status" class="media-stats-status" role="status">Loading YouTube statistics…</span>
+          <section class="media-total-card media-live-note">
+            <span class="media-stat-label">Live views and subscribers</span>
+            <strong>Live counters</strong>
+            <span class="media-stats-status">Counts are provided by Livecounts. Video cards are listed as provided; embedded counters can’t be read by this page for sorting or totals.</span>
           </section>
           <section class="media-section">
-            <div class="media-section-heading"><h3>Popular videos</h3><span>Least to most views</span></div>
+            <div class="media-section-heading">
+              <div><h3>Videos</h3><span>Live view counters</span></div>
+              <a class="media-browse-link" href="https://www.youtube.com/@IslandSMPMC/videos" target="_blank" rel="noopener noreferrer">Browse all videos <span aria-hidden="true">↗</span></a>
+            </div>
             <div id="media-video-grid" class="media-grid"></div>
           </section>
           <section class="media-section">
-            <div class="media-section-heading"><h3>Shorts</h3><span>Least to most views</span></div>
+            <div class="media-section-heading">
+              <div><h3>Shorts</h3><span>Live view counters</span></div>
+              <a class="media-browse-link" href="https://www.youtube.com/@IslandSMPMC/shorts" target="_blank" rel="noopener noreferrer">Browse all Shorts <span aria-hidden="true">↗</span></a>
+            </div>
             <div id="media-shorts-grid" class="media-grid media-grid-shorts"></div>
           </section>
           <section class="media-section media-creators">
-            <div class="media-section-heading"><h3>Creator channels</h3><span>Most to fewest subscribers</span></div>
-            <ol id="media-channel-list" class="media-channel-list"></ol>
+            <div class="media-section-heading">
+              <div><h3>Creator channels</h3><span>Live subscriber counters</span></div>
+            </div>
+            <div id="media-channel-list" class="media-channel-list"></div>
           </section>
         </section>
 
@@ -228,7 +235,7 @@
       </div>
     </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
-    <script src="script.js?v=13"></script>
+    <script src="script.js?v=16"></script>
   </body>
 </html>
 ```

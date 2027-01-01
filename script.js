@@ -520,192 +520,101 @@ if (canvas && context) {
   });
 }
 
-const mediaVideoGrid = document.getElementById('media-video-grid');
-const mediaShortsGrid = document.getElementById('media-shorts-grid');
-const mediaChannelList = document.getElementById('media-channel-list');
-const mediaTotalViews = document.getElementById('media-total-views');
-const mediaStatsStatus = document.getElementById('media-stats-status');
-const youtubeApiKey = document.querySelector('meta[name="youtube-api-key"]')?.content.trim();
-const mediaRefreshInterval = 5 * 60 * 1000;
-const mediaVideos = [
-  { id: 'sockUWocWgg', type: 'video' },
-  { id: 'EZkIn8p4dfw', type: 'video' },
-  { id: '4ZUzLFe8w4o', type: 'video' },
-  { id: 'Iw9TmVkCTwo', type: 'short' },
-  { id: 'Hew2_rU1Ecg', type: 'short' },
-  { id: '6_DXC8wth5Q', type: 'short' },
-  { id: 'uPfzhgsQxYo', type: 'short' },
-  { id: '-10Jbr0btYo', type: 'short' },
+const mediaVideoUrls = [
+  'https://www.youtube.com/shorts/Hew2_rU1Ecg',
+  'https://www.youtube.com/shorts/6_DXC8wth5Q',
+  'https://www.youtube.com/shorts/uPfzhgsQxYo',
+  'https://www.youtube.com/shorts/-10Jbr0btYo',
+  'https://www.youtube.com/shorts/Iw9TmVkCTwo',
+  'https://www.youtube.com/watch?v=4ZUzLFe8w4o',
+  'https://www.youtube.com/watch?v=EZkIn8p4dfw',
 ];
-const mediaChannels = [
-  { handle: '@TheWardenEd' },
-  { handle: '@LogozRockz' },
-  { handle: '@IslandSMPMC' },
+const mediaChannelCounters = [
+  { name: 'TheWardenEd', id: 'UCEbzGFo3IH0nyCECBJjNJug' },
+  { name: 'LogozRockz', id: 'UCbGSahRV4jloGlBXxgPsgLw' },
+  { name: 'IslandSMPMC', id: 'UCzDZlCufFi3nN7VcDzoCxzA' },
 ];
-let mediaRefreshInProgress = false;
 
-function formatMediaCount(value) {
-  return Number.isFinite(value) ? new Intl.NumberFormat('en-US').format(value) : '—';
-}
-
-function animateMediaValue(element) {
-  if (!element) return;
-  element.classList.remove('media-value-updated');
-  window.requestAnimationFrame(() => {
-    element.classList.add('media-value-updated');
-    window.setTimeout(() => element.classList.remove('media-value-updated'), 750);
-  });
-}
-
-function renderMediaVideos(videos) {
-  const renderCard = ({ id, title, viewCount }) => {
-    const card = document.createElement('a');
-    card.className = 'media-card';
-    card.href = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-    card.target = '_blank';
-    card.rel = 'noopener noreferrer';
-    card.setAttribute('aria-label', `${title}, ${formatMediaCount(viewCount)} views (opens YouTube in a new tab)`);
-
-    const thumbnailWrap = document.createElement('span');
-    thumbnailWrap.className = 'media-thumbnail-wrap';
-    const thumbnail = document.createElement('img');
-    thumbnail.className = 'media-thumbnail';
-    thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
-    thumbnail.alt = '';
-    thumbnail.loading = 'lazy';
-    const playIcon = document.createElement('span');
-    playIcon.className = 'media-play-icon';
-    playIcon.setAttribute('aria-hidden', 'true');
-    playIcon.textContent = '▶';
-    thumbnailWrap.append(thumbnail, playIcon);
-
-    const info = document.createElement('span');
-    info.className = 'media-card-info';
-    const cardTitle = document.createElement('span');
-    cardTitle.className = 'media-card-title';
-    cardTitle.textContent = title;
-    const views = document.createElement('span');
-    views.className = `media-card-views${Number.isFinite(viewCount) ? ' media-value-updated' : ''}`;
-    views.textContent = `${formatMediaCount(viewCount)} views`;
-    info.append(cardTitle, views);
-    card.append(thumbnailWrap, info);
-    return card;
-  };
-
-  const sortedVideos = videos.slice().sort((a, b) => {
-    if (!Number.isFinite(a.viewCount)) return Number.isFinite(b.viewCount) ? 1 : 0;
-    if (!Number.isFinite(b.viewCount)) return -1;
-    return a.viewCount - b.viewCount;
-  });
-  if (mediaVideoGrid) {
-    mediaVideoGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'video').map(renderCard));
-  }
-  if (mediaShortsGrid) {
-    mediaShortsGrid.replaceChildren(...sortedVideos.filter(({ type }) => type === 'short').map(renderCard));
+function extractYoutubeVideoId(url) {
+  try {
+    const parsedUrl = new URL(url);
+    if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'].includes(parsedUrl.hostname)) return null;
+    const id = parsedUrl.hostname === 'youtu.be'
+      ? parsedUrl.pathname.split('/').filter(Boolean)[0]
+      : parsedUrl.pathname.startsWith('/shorts/')
+        ? parsedUrl.pathname.split('/')[2]
+        : parsedUrl.searchParams.get('v');
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
   }
 }
 
-function renderMediaChannels(channels) {
-  if (!mediaChannelList) return;
-  const sortedChannels = channels.slice().sort((a, b) => {
-    if (!Number.isFinite(a.subscriberCount)) return Number.isFinite(b.subscriberCount) ? 1 : 0;
-    if (!Number.isFinite(b.subscriberCount)) return -1;
-    return b.subscriberCount - a.subscriberCount;
-  });
-  mediaChannelList.replaceChildren(...sortedChannels.map((channel, index) => {
-    const item = document.createElement('li');
+function createLivecountsFrame(source, title) {
+  const frame = document.createElement('iframe');
+  frame.className = 'media-livecounts-frame';
+  frame.src = source;
+  frame.title = title;
+  frame.width = '300';
+  frame.height = '80';
+  frame.loading = 'lazy';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.setAttribute('aria-label', title);
+  return frame;
+}
+
+const mediaVideoItems = mediaVideoUrls
+  .map((url) => {
+    const id = extractYoutubeVideoId(url);
+    if (!id) return null;
+    return {
+      id,
+      url,
+      type: url.includes('/shorts/') ? 'short' : 'video',
+    };
+  })
+  .filter(Boolean);
+
+function renderLivecountCards(containerId, items) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const cards = items.map((item, index) => {
+    const card = document.createElement('article');
+    card.className = 'media-card media-livecounts-card';
+
     const link = document.createElement('a');
-    link.className = 'media-channel';
-    link.href = `https://www.youtube.com/${channel.handle}`;
+    link.className = 'media-card-link';
+    link.href = item.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    link.textContent = `${item.type === 'short' ? 'YouTube Short' : 'YouTube video'} · ${item.id}`;
 
-    const rank = document.createElement('span');
-    rank.className = 'media-channel-rank';
-    rank.textContent = `#${index + 1}`;
-    const info = document.createElement('span');
-    info.className = 'media-channel-info';
-    const name = document.createElement('strong');
-    name.textContent = channel.title || channel.handle;
-    const handle = document.createElement('span');
-    handle.textContent = channel.handle;
-    const subscribers = document.createElement('span');
-    subscribers.className = `media-channel-subs${Number.isFinite(channel.subscriberCount) ? ' media-value-updated' : ''}`;
-    subscribers.textContent = Number.isFinite(channel.subscriberCount)
-      ? `${formatMediaCount(channel.subscriberCount)} subscribers`
-      : 'Subscriber count unavailable';
-    info.append(name, handle);
-    link.append(rank, info, subscribers);
-    item.append(link);
-    return item;
+    const frame = createLivecountsFrame(
+      `https://livecounts.io/youtube-live-view-counter/${encodeURIComponent(item.id)}`,
+      `${item.type === 'short' ? 'YouTube Short' : 'YouTube video'} ${index + 1} live view counter`,
+    );
+    card.append(link, frame);
+    return card;
+  });
+  container.replaceChildren(...cards);
+}
+
+renderLivecountCards('media-video-grid', mediaVideoItems.filter(({ type }) => type === 'video'));
+renderLivecountCards('media-shorts-grid', mediaVideoItems.filter(({ type }) => type === 'short'));
+
+const mediaChannelList = document.getElementById('media-channel-list');
+if (mediaChannelList) {
+  mediaChannelList.replaceChildren(...mediaChannelCounters.map((channel, index) => {
+    const card = document.createElement('article');
+    card.className = 'media-channel media-channel-livecounts';
+    const name = document.createElement('h4');
+    name.className = 'media-channel-name';
+    name.textContent = channel.name || `Channel ${index + 1}`;
+    const frame = createLivecountsFrame(
+      `https://livecounts.io/youtube-live-subscriber-counter/${encodeURIComponent(channel.id)}`,
+      `${name.textContent} live subscriber counter`,
+    );
+    card.append(name, frame);
+    return card;
   }));
 }
-
-async function fetchYoutubeResource(resource, parameters) {
-  const query = new URLSearchParams({ ...parameters, key: youtubeApiKey });
-  const response = await fetch(`https://www.googleapis.com/youtube/v3/${resource}?${query}`);
-  const result = await response.json();
-  if (!response.ok) {
-    throw new Error(result.error?.message || `YouTube API returned ${response.status}`);
-  }
-  return result;
-}
-
-async function refreshMediaStats() {
-  if (!mediaStatsStatus || !mediaTotalViews || mediaRefreshInProgress) return;
-  if (!youtubeApiKey) {
-    mediaStatsStatus.textContent = 'Live counts require a YouTube Data API key configured in this page.';
-    renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'IslandSMP on YouTube', viewCount: NaN })));
-    renderMediaChannels(mediaChannels);
-    mediaTotalViews.textContent = '—';
-    return;
-  }
-
-  mediaRefreshInProgress = true;
-  mediaStatsStatus.textContent = 'Refreshing views and subscriber counts…';
-  try {
-    const [videoResult, ...channelResults] = await Promise.all([
-      fetchYoutubeResource('videos', { part: 'snippet,statistics', id: mediaVideos.map(({ id }) => id).join(',') }),
-      ...mediaChannels.map(({ handle }) => fetchYoutubeResource('channels', { part: 'snippet,statistics', forHandle: handle })),
-    ]);
-    const videoById = new Map((videoResult.items ?? []).map((item) => [item.id, item]));
-    const videos = mediaVideos.map((video) => {
-      const item = videoById.get(video.id);
-      return {
-        ...video,
-        title: item?.snippet?.title || 'IslandSMP on YouTube',
-        viewCount: item?.statistics?.viewCount ? Number(item.statistics.viewCount) : NaN,
-      };
-    });
-    const channels = mediaChannels.map((channel, index) => {
-      const item = channelResults[index]?.items?.[0];
-      return {
-        ...channel,
-        title: item?.snippet?.title || channel.handle,
-        subscriberCount: item?.statistics?.subscriberCount
-          ? Number(item.statistics.subscriberCount)
-          : NaN,
-      };
-    });
-    const totalViews = videos.reduce((total, video) => total + (Number.isFinite(video.viewCount) ? video.viewCount : 0), 0);
-    renderMediaVideos(videos);
-    renderMediaChannels(channels);
-    mediaTotalViews.textContent = formatMediaCount(totalViews);
-    animateMediaValue(mediaTotalViews);
-    const availableVideoCount = videos.filter((video) => Number.isFinite(video.viewCount)).length;
-    const updateTime = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date());
-    const availability = availableVideoCount === mediaVideos.length
-      ? ''
-      : ` · ${availableVideoCount} of ${mediaVideos.length} videos available`;
-    mediaStatsStatus.textContent = `Updated ${updateTime}${availability} · refreshes every 5 minutes`;
-  } catch (error) {
-    mediaStatsStatus.textContent = `YouTube stats couldn't be refreshed: ${error.message}`;
-  } finally {
-    mediaRefreshInProgress = false;
-  }
-}
-
-renderMediaVideos(mediaVideos.map((video) => ({ ...video, title: 'IslandSMP on YouTube', viewCount: NaN })));
-renderMediaChannels(mediaChannels);
-refreshMediaStats();
-window.setInterval(refreshMediaStats, mediaRefreshInterval);
