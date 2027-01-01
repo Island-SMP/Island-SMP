@@ -223,8 +223,8 @@
     "uuid:b15e4925-4185-44ac-939d-4c2ad2a11a42": {
       "name": "chunkiest_monkey",
       "islandSMP": {
-        "online": true,
-        "lastSeen": 1798775999871
+        "online": false,
+        "lastSeen": 1798806004090
       },
       "pvpIsland": {
         "online": false,
