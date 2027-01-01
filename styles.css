@@ -1899,7 +1899,7 @@ body.pvp-mode .world-choice {
 .media-channel {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   padding: 14px;
   border: 1px solid rgba(126, 201, 255, 0.2);
@@ -1910,6 +1910,33 @@ body.pvp-mode .world-choice {
 
 .media-channel:hover {
   border-color: rgba(126, 201, 255, 0.65);
+}
+
+.media-channel-link {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.media-channel-avatar,
+.media-channel-avatar-fallback {
+  display: block;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(126, 201, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(126, 201, 255, 0.1);
+  object-fit: cover;
+}
+
+.media-channel-avatar-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--lime-soft);
+  font: 700 1.8rem 'Orbitron', sans-serif;
 }
 
 .media-channel-name {

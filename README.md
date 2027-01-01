@@ -26,4 +26,4 @@ The Profiles tab lists tracked players with online players first and a name sear
 
 ## YouTube media statistics
 
-The Media tab embeds Livecounts view widgets for the configured YouTube videos and Shorts, plus subscriber widgets for the supplied channel IDs. The widgets are third-party iframes: their counts are cross-origin and cannot be read by the site to sort videos, calculate aggregate views, or retrieve channel total views. The browser only extracts each 11-character video ID from the configured YouTube URL before creating its counter iframe.
+The Media tab displays alphabetically sorted videos, Shorts, and creator channels. Video cards use their YouTube thumbnail, exact title, and a TubeScope live view counter. Channel cards use a channel avatar and TubeScope subscriber counter. The third-party counters are cross-origin, so their counts cannot be read by the site to sort by count or calculate channel total views.
