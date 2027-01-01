@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="IslandSMP is a friendly Minecraft survival server. Join playislandsmp.net today!" />
+    <meta name="youtube-api-key" content="" />
     <title>IslandSMP</title>
     <link rel="icon" type="image/png" sizes="192x194" href="/IMG_001.png?v=2" />
     <link rel="shortcut icon" type="image/png" href="/IMG_001.png?v=2" />
@@ -12,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Relative URLs resolve correctly beneath the GitHub Pages /Island-SMP/ project path. -->
-    <link rel="stylesheet" href="styles.css?v=12" />
+    <link rel="stylesheet" href="styles.css?v=13" />
     <style>
       .news-update { margin-top: 18px; padding: 18px; border: 1px solid rgba(140,255,126,.24); border-radius: 16px; background: rgba(7,18,20,.55); }
       .news-update-latest { border-color: rgba(140,255,126,.52); box-shadow: 0 0 22px rgba(140,255,126,.1); }
@@ -36,7 +37,7 @@
         <nav class="menu-tabs" aria-label="Main navigation">
           <button type="button" class="menu-badge menu-tab is-active" data-tab-target="main-menu" aria-selected="true">Main Menu</button>
           <button type="button" class="menu-badge menu-tab" data-tab-target="crates-menu" aria-selected="false">Crates</button>
-          <button type="button" class="menu-badge menu-tab" data-tab-target="tutorials-menu" aria-selected="false">Tutorials</button>
+          <button type="button" class="menu-badge menu-tab" data-tab-target="media-menu" aria-selected="false">Media</button>
           <button type="button" class="menu-badge menu-tab" data-tab-target="news-menu" aria-selected="false">News</button>
           <a class="menu-badge" href="https://islandsmpmc.craftingstore.net" target="_blank" rel="noopener noreferrer" aria-label="Visit the IslandSMP store (opens in a new tab)">Store ↗</a>
           <button type="button" class="menu-badge menu-tab" data-tab-target="appeal-menu" aria-selected="false">Appeals</button>
@@ -97,17 +98,48 @@
           </div>
         </section>
 
-        <section id="tutorials-menu" class="tab-panel info-card tutorial-menu reveal">
-          <h2>Tutorials</h2>
-          <div class="tutorial-grid">
-            <article class="tutorial-card reveal"><h3>Getting Started on IslandSMP</h3><div class="video-wrap"><iframe src="https://www.youtube.com/embed/4ZUzLFe8w4o?rel=0" title="Getting Started on IslandSMP" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></article>
+        <section id="media-menu" class="tab-panel info-card media-menu reveal">
+          <div class="media-heading">
+            <span class="news-latest-badge">IslandSMP on YouTube</span>
+            <h2>Media</h2>
+            <p>Videos, shorts, and creator stats from the IslandSMP community.</p>
           </div>
+          <section class="media-total-card" aria-live="polite">
+            <span class="media-stat-label">Total views across featured videos and shorts</span>
+            <strong id="media-total-views">Loading…</strong>
+            <span id="media-stats-status" class="media-stats-status" role="status">Loading YouTube statistics…</span>
+          </section>
+          <section class="media-section">
+            <div class="media-section-heading"><h3>Popular videos</h3><span>Least to most views</span></div>
+            <div id="media-video-grid" class="media-grid"></div>
+          </section>
+          <section class="media-section">
+            <div class="media-section-heading"><h3>Shorts</h3><span>Least to most views</span></div>
+            <div id="media-shorts-grid" class="media-grid media-grid-shorts"></div>
+          </section>
+          <section class="media-section media-creators">
+            <div class="media-section-heading"><h3>Creator channels</h3><span>Most to fewest subscribers</span></div>
+            <ol id="media-channel-list" class="media-channel-list"></ol>
+          </section>
         </section>
 
         <section id="news-menu" class="tab-panel info-card reveal">
           <h2>News</h2>
           <article class="news-update news-update-latest reveal">
             <span class="news-latest-badge">Latest Update</span>
+            <h3>Spawn Update</h3>
+            <p class="news-date"><time datetime="2026-12-23">December 23, 2026</time></p>
+            <ul class="news-features"><li>Added more features to spawn</li><li>Added parkour</li><li>Bug fixes</li><li>Added tutorials</li></ul>
+          </article>
+          <article class="news-update reveal">
+            <h3>Vote Update</h3><p class="news-date"><time datetime="2026-12-20">December 20, 2026</time></p>
+            <ul class="news-features"><li>Added a Vote Key and Vote Crate</li><li>Added the vote website and vote rewards</li><li>Added vote leaderboards</li></ul>
+          </article>
+          <article class="news-update reveal">
+            <h3>Shop Update</h3><p class="news-date"><time datetime="2026-12-11">December 11, 2026</time></p>
+            <ul class="news-features"><li>Updated the shop GUI</li><li>Added more shop categories</li><li>Fixed prices</li><li>Added limited stock</li></ul>
+          </article>
+          <article class="news-update reveal">
             <h3>Winter Update 1.21</h3>
             <p class="news-date"><time datetime="2026-11-25">November 25, 2026</time></p>
             <ul class="news-features">
@@ -196,7 +228,7 @@
       </div>
     </dialog>
     <!-- Keep this relative: /Island-SMP/script.js on the project site. -->
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=13"></script>
   </body>
 </html>
 ```
