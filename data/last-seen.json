@@ -7,8 +7,8 @@
         "lastSeen": 1798671157140
       },
       "pvpIsland": {
-        "online": true,
-        "lastSeen": 1798760297821
+        "online": false,
+        "lastSeen": 1798852239680
       }
     },
     "uuid:141d702a-7232-4136-9f6b-f228791cee32": {
@@ -223,8 +223,19 @@
     "uuid:b15e4925-4185-44ac-939d-4c2ad2a11a42": {
       "name": "chunkiest_monkey",
       "islandSMP": {
-        "online": false,
+        "online": true,
         "lastSeen": 1798806004090
+      },
+      "pvpIsland": {
+        "online": false,
+        "lastSeen": null
+      }
+    },
+    "uuid:00000000-0000-0000-0009-000000c22fc7": {
+      "name": ".lightgazer",
+      "islandSMP": {
+        "online": true,
+        "lastSeen": 1798852239680
       },
       "pvpIsland": {
         "online": false,
